@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PUTIHLAMPU'S CRAYON • 8-BIT ART COMMISSION</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pixel Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        pixel: ['"Press Start 2P"', 'monospace'],
+                        vt: ['"VT323"', 'monospace'],
+                    },
+                    colors: {
+                        ivory: {
+                            bg: '#FAF6EE',
+                            grid: '#EFE8D8',
+                            card: '#FFFFFF',
+                        },
+                        ink: '#1E1B18',
+                        xmas: {
+                            red: '#D62828',
+                            green: '#2A6F4E',
+                            gold: '#F4A21D',
+                            snow: '#93C5FD',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Penguncian Viewport: Strictly 100dvh, Tanpa Scroll */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #FAF6EE;
+            color: #1E1B18;
+            font-family: 'VT323', monospace;
+            image-rendering: pixelated;
+        }
+
+        /* Latar Belakang Putih Gading dengan Pola Grid Pixel Krem Sangat Halus */
+        .ivory-pixel-bg {
+            background-color: #FAF6EE;
+            background-image: 
+                radial-gradient(#E5DEC9 1.5px, transparent 1.5px),
+                radial-gradient(#E5DEC9 1.5px, #FAF6EE 1.5px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+        }
+
+        /* Canvas Salju Pixel di Latar Belakang */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Kotak UI Pixel Lineart Tegas */
+        .pixel-card {
+            background-color: #FFFFFF;
+            border: 4px solid #1E1B18;
+            box-shadow: 5px 5px 0px #1E1B18;
+        }
+
+        .pixel-subcard {
+            background-color: #FAF6EE;
+            border: 3px solid #1E1B18;
+            box-shadow: 3px 3px 0px #1E1B18;
+        }
+
+        /* Tombol Tactile Pressable dengan Lineart Hitam Pekat */
+        .pixel-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            text-transform: uppercase;
+            color: #1E1B18;
+            border: 3px solid #1E1B18;
+            box-shadow: 4px 4px 0px #1E1B18;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.05s steps(2), box-shadow 0.05s steps(2);
+        }
+
+        .pixel-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px #1E1B18;
+        }
+
+        .btn-red {
+            background-color: #D62828;
+            color: #FFFFFF;
+        }
+
+        .btn-green {
+            background-color: #2A6F4E;
+            color: #FFFFFF;
+        }
+
+        .btn-gold {
+            background-color: #F4A21D;
+            color: #1E1B18;
+        }
+
+        .btn-ivory {
+            background-color: #FAF6EE;
+            color: #1E1B18;
+        }
+
+        /* Kartu Sampel Interaktif */
+        .sample-card {
+            cursor: pointer;
+            transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+        }
+        .sample-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0px #1E1B18;
+        }
+        .sample-card:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #1E1B18;
+        }
+
+        /* Animasi Melayang Pixel Sederhana */
+        @keyframes pixelBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-pixel-bounce {
+            animation: pixelBounce 1.8s steps(2) infinite;
+        }
+
+        /* Input Teks Lineart */
+        .pixel-input {
+            background-color: #FAF6EE;
+            border: 3px solid #1E1B18;
+            color: #1E1B18;
+            font-family: 'VT323', monospace;
+            outline: none;
+        }
+        .pixel-input:focus {
+            background-color: #FFFFFF;
+            box-shadow: 3px 3px 0px #F4A21D;
+        }
+
+        /* Scrollbar halus di dalam modal editor kreator agar modal tetap muat di 100dvh */
+        .creator-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .creator-scroll::-webkit-scrollbar-track {
+            background: #FAF6EE;
+            border-left: 2px solid #1E1B18;
+        }
+        .creator-scroll::-webkit-scrollbar-thumb {
+            background: #2A6F4E;
+            border: 2px solid #1E1B18;
+        }
+
+
+        .border-3 { border-width: 3px; border-style: solid; }
+        .border-b-3 { border-bottom-width: 3px; border-bottom-style: solid; }
+
+        /* Horizontal Slider untuk Sample & YCH Gallery */
+        .gallery-slider {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            gap: 0.5rem;
+            padding-bottom: 6px;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-x;
+        }
+
+        .gallery-slider::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .gallery-slider::-webkit-scrollbar-track {
+            background: #FAF6EE;
+            border: 2px solid #1E1B18;
+        }
+
+        .gallery-slider::-webkit-scrollbar-thumb {
+            background: #F4A21D;
+            border: 1px solid #1E1B18;
+        }
+
+        .gallery-slide-item {
+            flex: 0 0 38%;
+            min-width: 118px;
+            max-width: 150px;
+            scroll-snap-align: start;
+        }
+
+        body.is-creator .creator-only {
+            display: inline-flex !important;
+        }
+    </style>
+</head>
+<body class="ivory-pixel-bg flex flex-col justify-between relative select-none">
+
+    <!-- Canvas Partikel Salju Pixel -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Toast Notifikasi Ringkas -->
+    <div id="toast-banner" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 hidden pixel-card bg-xmas-gold px-3.5 py-1.5 font-pixel text-[8px] sm:text-[9px] text-ink pointer-events-none">
+        SAVED!
+    </div>
+
+    <!-- TOP BAR COMPACT (Indikator Step, Live Countdown & Toggle SFX/BGM) -->
+    <header class="w-full max-w-2xl mx-auto px-3 pt-2.5 flex items-center justify-between gap-2 z-20 shrink-0">
+        <!-- Indikator Tahap Step -->
+        <div class="bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] flex items-center gap-1.5 shrink-0">
+            <span class="w-2 h-2 bg-xmas-red border border-ink inline-block"></span>
+            <span id="step-indicator" class="font-pixel text-[8px] sm:text-[9px] text-ink">STEP 1/5</span>
+        </div>
+
+        <!-- Live Countdown Timer Sale s.d. 20 Dec 2026 -->
+        <div class="bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] flex items-center gap-1.5 min-w-0">
+            <span class="font-pixel text-[7px] sm:text-[8px] text-xmas-red shrink-0">⏳ SALE:</span>
+            <span id="global-sale-countdown" class="font-pixel text-[7px] sm:text-[8px] text-ink truncate">00D:00H:00M:00S</span>
+        </div>
+
+        <!-- Backsound Toggle, Creator BGM Button & SFX Toggle -->
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openCreatorModal('bgm')" class="creator-only hidden pixel-btn btn-gold px-2 py-1.5 text-[7px] sm:text-[8px] gap-1" title="Edit Backsound">
+                <span>🎵</span>
+                <span class="hidden sm:inline">BGM</span>
+            </button>
+            <button type="button" id="bgm-toggle-btn" onclick="toggleBacksound()" class="pixel-btn btn-ivory px-2 py-1.5 text-[7px] sm:text-[8px] gap-1 shrink-0" title="Toggle Backsound">
+                <span id="bgm-icon">🎶</span>
+                <span id="bgm-label">BGM: ON</span>
+            </button>
+            <button type="button" onclick="toggleSound()" class="pixel-btn btn-ivory px-2 py-1.5 text-[7px] sm:text-[8px] gap-1 shrink-0" title="Toggle 8-Bit SFX">
+                <span id="sound-icon">🔔</span>
+                <span id="sound-label">SFX: ON</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER TERPUSAT (SINGLE VIEWPORT FIT) -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-3 py-1.5 flex items-center justify-center z-10 overflow-hidden">
+
+        <!-- =====================================================================
+             STEP 1: START SCREEN (HALO, WELCOME TO PUTIHLAMPU'S CRAYON!)
+        ====================================================================== -->
+        <div id="step-1" class="w-full max-w-md flex flex-col items-center gap-2">
+            <!-- Slot Badge Di Atas Kotak Utama -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div onclick="if(IS_CREATOR_MODE) openCreatorModal('slots')" class="slot-badge-el bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] font-pixel text-[8px] sm:text-[9px] text-xmas-green">
+                    SLOT 0/20
+                </div>
+                <span class="creator-only hidden bg-xmas-gold border-2 border-ink px-2 py-0.5 font-pixel text-[7px] sm:text-[8px] text-ink">
+                    ★ CREATOR MODE
+                </span>
+            </div>
+
+            <section class="w-full pixel-card p-5 sm:p-6 text-center flex flex-col items-center justify-center gap-3.5">
+                <!-- Pohon Natal Pixel Art SVG dengan Lineart Tegas (#1E1B18) -->
+                <div class="w-20 h-20 sm:w-22 sm:h-22 animate-pixel-bounce">
+                    <svg viewBox="0 0 18 18" class="w-full h-full" shape-rendering="crispEdges">
+                        <!-- Lineart Outline Pohon & Bintang -->
+                        <rect x="8" y="0" width="2" height="1" fill="#1E1B18"/>
+                        <rect x="7" y="1" width="1" height="2" fill="#1E1B18"/>
+                        <rect x="10" y="1" width="1" height="2" fill="#1E1B18"/>
+                        <!-- Bintang Emas -->
+                        <rect x="8" y="1" width="2" height="2" fill="#F4A21D"/>
+                        
+                        <!-- Tier 1 Lineart & Fill -->
+                        <rect x="6" y="3" width="6" height="1" fill="#1E1B18"/>
+                        <rect x="5" y="4" width="1" height="2" fill="#1E1B18"/>
+                        <rect x="12" y="4" width="1" height="2" fill="#1E1B18"/>
+                        <rect x="6" y="4" width="6" height="2" fill="#2A6F4E"/>
+                        <rect x="8" y="5" width="1" height="1" fill="#D62828"/>
+
+                        <!-- Tier 2 Lineart & Fill -->
+                        <rect x="4" y="6" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="13" y="6" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="5" y="6" width="8" height="3" fill="#2A6F4E"/>
+                        <rect x="6" y="7" width="1" height="1" fill="#F4A21D"/>
+                        <rect x="11" y="7" width="1" height="1" fill="#D62828"/>
+
+                        <!-- Tier 3 Lineart & Fill -->
+                        <rect x="2" y="9" width="2" height="1" fill="#1E1B18"/>
+                        <rect x="14" y="9" width="2" height="1" fill="#1E1B18"/>
+                        <rect x="1" y="10" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="16" y="10" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="2" y="13" width="14" height="1" fill="#1E1B18"/>
+                        <rect x="2" y="10" width="14" height="3" fill="#2A6F4E"/>
+                        <!-- Ornamen Natal -->
+                        <rect x="4" y="11" width="1" height="1" fill="#D62828"/>
+                        <rect x="9" y="11" width="1" height="1" fill="#F4A21D"/>
+                        <rect x="13" y="11" width="1" height="1" fill="#D62828"/>
+
+                        <!-- Batang & Lineart Bawah -->
+                        <rect x="7" y="14" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="10" y="14" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="8" y="14" width="2" height="2" fill="#8D5B4C"/>
+                        <rect x="6" y="16" width="6" height="1" fill="#1E1B18"/>
+                    </svg>
+                </div>
+
+                <!-- Ucapan Sambutan & Judul -->
+                <div class="space-y-1.5">
+                    <span class="inline-block bg-xmas-red text-white border-2 border-ink px-2.5 py-0.5 font-pixel text-[8px] sm:text-[9px] tracking-wider">
+                        ★ MERRY CHRISTMAS ★
+                    </span>
+                    <h1 class="font-pixel text-xs sm:text-sm text-ink leading-relaxed pt-1">
+                        HALO, welcome to<br>
+                        <span class="text-xmas-green text-sm sm:text-base">PUTIHLAMPU'S CRAYON!</span>
+                    </h1>
+                </div>
+
+                <!-- Tombol Besar START -->
+                <button onclick="goToStep(2, 'jingle')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-red w-full py-3.5 text-sm sm:text-base tracking-wider">
+                    ▶ START
+                </button>
+
+                <!-- Countdown Timer Slide 1 -->
+                <div class="w-full pixel-subcard px-3 py-1.5 flex items-center justify-between gap-2 bg-ivory-bg">
+                    <span class="font-pixel text-[7px] sm:text-[8px] text-xmas-green">🎄 ENDS 20 DEC 2026</span>
+                    <span id="countdown-step-1" class="font-pixel text-[7px] sm:text-[8px] text-ink">00D:00H:00M:00S</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================================================
+             STEP 2: MENU SCREEN (BUY & BACK)
+        ====================================================================== -->
+        <div id="step-2" class="hidden w-full max-w-sm flex-col items-center gap-2">
+            <!-- Slot Badge Di Atas Kotak Utama -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div onclick="if(IS_CREATOR_MODE) openCreatorModal('slots')" class="slot-badge-el bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] font-pixel text-[8px] sm:text-[9px] text-xmas-green">
+                    SLOT 0/20
+                </div>
+                <button type="button" onclick="openCreatorModal('slots')" class="creator-only hidden pixel-btn btn-gold px-2.5 py-1 text-[7px] sm:text-[8px]">
+                    ✎ EDIT SLOT
+                </button>
+            </div>
+
+            <section class="w-full pixel-card p-5 sm:p-6 text-center flex flex-col items-center justify-center gap-3.5">
+                <!-- Ikon Kado Pixel Art SVG dengan Lineart -->
+                <div class="w-20 h-20 sm:w-22 sm:h-22 pixel-subcard p-2 flex items-center justify-center">
+                    <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+                        <!-- Pita Atas Lineart -->
+                        <rect x="4" y="1" width="3" height="1" fill="#1E1B18"/>
+                        <rect x="9" y="1" width="3" height="1" fill="#1E1B18"/>
+                        <rect x="3" y="2" width="1" height="2" fill="#1E1B18"/>
+                        <rect x="12" y="2" width="1" height="2" fill="#1E1B18"/>
+                        <rect x="7" y="2" width="2" height="2" fill="#1E1B18"/>
+                        <!-- Pita Emas -->
+                        <rect x="4" y="2" width="3" height="2" fill="#F4A21D"/>
+                        <rect x="9" y="2" width="3" height="2" fill="#F4A21D"/>
+
+                        <!-- Tutup Kado -->
+                        <rect x="1" y="4" width="14" height="1" fill="#1E1B18"/>
+                        <rect x="1" y="5" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="14" y="5" width="1" height="3" fill="#1E1B18"/>
+                        <rect x="1" y="8" width="14" height="1" fill="#1E1B18"/>
+                        <rect x="2" y="5" width="12" height="3" fill="#D62828"/>
+                        <rect x="7" y="5" width="2" height="3" fill="#F4A21D"/>
+
+                        <!-- Badan Kado -->
+                        <rect x="2" y="9" width="1" height="6" fill="#1E1B18"/>
+                        <rect x="13" y="9" width="1" height="6" fill="#1E1B18"/>
+                        <rect x="2" y="15" width="12" height="1" fill="#1E1B18"/>
+                        <rect x="3" y="9" width="10" height="6" fill="#D62828"/>
+                        <rect x="7" y="9" width="2" height="6" fill="#F4A21D"/>
+                    </svg>
+                </div>
+
+                <!-- Sapaan Singkat & Info Harga -->
+                <div class="space-y-1">
+                    <h2 class="font-pixel text-sm sm:text-base text-ink">READY TO ORDER?</h2>
+                    <p class="font-vt text-xl sm:text-2xl text-ink/80">Lihat sampel, YCH & harga spesial Natal!</p>
+                    <span class="inline-block bg-xmas-gold border-2 border-ink px-2.5 py-0.5 font-pixel text-[9px] text-ink">
+                        ONLY 35K
+                    </span>
+                </div>
+
+                <!-- Dua Tombol Utama: BUY & BACK -->
+                <div class="w-full grid grid-cols-2 gap-3 pt-1">
+                    <button onclick="goToStep(3, 'coin')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-green py-3.5 text-xs sm:text-sm">
+                        BUY
+                    </button>
+                    <button onclick="goToStep(1, 'back')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-ivory py-3.5 text-xs sm:text-sm">
+                        BACK
+                    </button>
+                </div>
+
+                <!-- Countdown Timer Slide 2 -->
+                <div class="w-full pixel-subcard px-3 py-1.5 flex items-center justify-between gap-2 bg-ivory-bg">
+                    <span class="font-pixel text-[7px] sm:text-[8px] text-xmas-red">⏳ SALE UNTIL 20 DEC 2026</span>
+                    <span id="countdown-step-2" class="font-pixel text-[7px] sm:text-[8px] text-ink">00D:00H:00M:00S</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================================================
+             STEP 3: SAMPLE GALLERY (INTERACTIVE CLOSE-UP + ONLY 35K)
+        ====================================================================== -->
+        <div id="step-3" class="hidden w-full max-w-lg flex-col items-center gap-2">
+            <!-- Slot Badge Di Atas Kotak Utama -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div onclick="if(IS_CREATOR_MODE) openCreatorModal('slots')" class="slot-badge-el bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] font-pixel text-[8px] sm:text-[9px] text-xmas-green">
+                    SLOT 0/20
+                </div>
+                <div class="creator-only hidden items-center gap-1.5">
+                    <button type="button" onclick="openCreatorModal('slots')" class="pixel-btn btn-ivory px-2 py-1 text-[7px] sm:text-[8px]">
+                        ✎ SLOT
+                    </button>
+                    <button type="button" onclick="openCreatorModal('samples')" class="pixel-btn btn-gold px-2.5 py-1 text-[7px] sm:text-[8px]">
+                        ✎ EDIT SAMPLE
+                    </button>
+                </div>
+            </div>
+
+            <section class="w-full pixel-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+                <!-- Header & Petunjuk Tap Zoom -->
+                <div class="flex items-center justify-between border-b-3 border-ink pb-1.5">
+                    <h2 class="font-pixel text-[10px] sm:text-xs text-ink">★ SAMPLE ART</h2>
+                    <span class="font-vt text-base sm:text-lg text-xmas-green font-bold">🔍 Tap gambar untuk zoom!</span>
+                </div>
+
+                <!-- Slider Sampel Klikable (Bisa Scroll ke Samping / Tombol Geser) -->
+                <div class="relative w-full">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="slideGalleryBy('samples', -1)" class="pixel-btn btn-ivory px-2 py-6 text-[9px] shrink-0" title="Geser Kiri">◀</button>
+                        <div id="sample-gallery" class="gallery-slider flex-1 min-w-0"></div>
+                        <button type="button" onclick="slideGalleryBy('samples', 1)" class="pixel-btn btn-ivory px-2 py-6 text-[9px] shrink-0" title="Geser Kanan">▶</button>
+                    </div>
+                    <div id="sample-scroll-hint" class="text-center font-pixel text-[7px] text-ink/80 pt-1">
+                        ◀ GESER / KLIK PANAH (6 SAMPLE) ▶
+                    </div>
+                </div>
+
+                <!-- Badge Harga Besar ONLY 35K + Live Countdown s.d. 20 Dec 2026 -->
+                <div class="bg-xmas-gold border-3 border-ink shadow-[4px_4px_0_#1E1B18] px-3 py-2 flex items-center justify-between gap-2">
+                    <div>
+                        <p class="font-pixel text-[8px] text-ink">FLAT PRICE • FULL COLOR</p>
+                        <p class="font-vt text-base sm:text-lg text-ink leading-none mt-0.5">
+                            SALE ENDS 20 DEC 2026: <span id="countdown-step-3" class="font-bold">CALCULATING...</span>
+                        </p>
+                    </div>
+                    <div class="bg-white border-3 border-ink px-3 py-1 font-pixel text-sm sm:text-base text-xmas-red shrink-0">
+                        ONLY 35K
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah Step 3 -->
+                <div class="grid grid-cols-3 gap-2 pt-0.5">
+                    <button onclick="goToStep(2, 'back')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-ivory py-3 text-[9px] sm:text-[10px]">
+                        ◀ BACK
+                    </button>
+                    <button onclick="openInspectModal('samples', activeSampleIndex)" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-gold py-3 text-[9px] sm:text-[10px]">
+                        🔍 ZOOM
+                    </button>
+                    <button onclick="goToStep(4, 'coin')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-green py-3 text-[9px] sm:text-[10px]">
+                        YCH ▶
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================================================
+             STEP 4: YCH GALLERY (BARANG MENTAH / BASE BELUM JADI + CLOSE-UP)
+        ====================================================================== -->
+        <div id="step-4" class="hidden w-full max-w-lg flex-col items-center gap-2">
+            <!-- Slot Badge Di Atas Kotak Utama -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div onclick="if(IS_CREATOR_MODE) openCreatorModal('slots')" class="slot-badge-el bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] font-pixel text-[8px] sm:text-[9px] text-xmas-green">
+                    SLOT 0/20
+                </div>
+                <div class="creator-only hidden items-center gap-1.5">
+                    <button type="button" onclick="openCreatorModal('slots')" class="pixel-btn btn-ivory px-2 py-1 text-[7px] sm:text-[8px]">
+                        ✎ SLOT
+                    </button>
+                    <button type="button" onclick="openCreatorModal('ych')" class="pixel-btn btn-gold px-2.5 py-1 text-[7px] sm:text-[8px]">
+                        ✎ EDIT YCH
+                    </button>
+                </div>
+            </div>
+
+            <section class="w-full pixel-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+                <!-- Header & Petunjuk YCH Base -->
+                <div class="flex items-center justify-between border-b-3 border-ink pb-1.5">
+                    <h2 class="font-pixel text-[10px] sm:text-xs text-ink">🎨 YCH BASE (WIP)</h2>
+                    <span class="font-vt text-base sm:text-lg text-xmas-red font-bold">🔍 Tap YCH untuk zoom!</span>
+                </div>
+
+                <!-- Slider YCH Klikable (Bisa Scroll ke Samping / Tombol Geser) -->
+                <div class="relative w-full">
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="slideGalleryBy('ych', -1)" class="pixel-btn btn-ivory px-2 py-6 text-[9px] shrink-0" title="Geser Kiri">◀</button>
+                        <div id="ych-gallery" class="gallery-slider flex-1 min-w-0"></div>
+                        <button type="button" onclick="slideGalleryBy('ych', 1)" class="pixel-btn btn-ivory px-2 py-6 text-[9px] shrink-0" title="Geser Kanan">▶</button>
+                    </div>
+                    <div id="ych-scroll-hint" class="text-center font-pixel text-[7px] text-ink/80 pt-1">
+                        ◀ GESER / KLIK PANAH (6 YCH) ▶
+                    </div>
+                </div>
+
+                <!-- Info YCH Base Mentah + Live Countdown s.d. 20 Dec 2026 -->
+                <div class="pixel-subcard px-3 py-2 flex items-center justify-between gap-2 bg-ivory-bg">
+                    <div>
+                        <p class="font-pixel text-[7px] sm:text-[8px] text-xmas-green">RAW SKETCH / YCH BASE</p>
+                        <p class="font-vt text-base sm:text-lg text-ink leading-none mt-0.5">
+                            ENDS 20 DEC 2026: <span id="countdown-step-4" class="font-bold">00D:00H:00M:00S</span>
+                        </p>
+                    </div>
+                    <div class="bg-xmas-gold border-2 border-ink px-2.5 py-1 font-pixel text-[9px] sm:text-xs text-ink shrink-0">
+                        ONLY 35K
+                    </div>
+                </div>
+
+                <!-- Navigasi Bawah Step 4 -->
+                <div class="grid grid-cols-3 gap-2 pt-0.5">
+                    <button onclick="goToStep(3, 'back')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-ivory py-3 text-[9px] sm:text-[10px]">
+                        ◀ SAMPLE
+                    </button>
+                    <button onclick="openInspectModal('ych', activeYchIndex)" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-gold py-3 text-[9px] sm:text-[10px]">
+                        🔍 ZOOM
+                    </button>
+                    <button onclick="goToStep(5, 'coin')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-green py-3 text-[9px] sm:text-[10px]">
+                        ToS ▶
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- =====================================================================
+             STEP 5: ToS & ORDER VIA WHATSAPP (ONLY ToS & ORDER BUTTON)
+        ====================================================================== -->
+        <div id="step-5" class="hidden w-full max-w-lg flex-col items-center gap-2">
+            <!-- Slot Badge Di Atas Kotak Utama -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <div onclick="if(IS_CREATOR_MODE) openCreatorModal('slots')" class="slot-badge-el bg-white border-3 border-ink px-2.5 py-1 shadow-[3px_3px_0_#1E1B18] font-pixel text-[8px] sm:text-[9px] text-xmas-green">
+                    SLOT 0/20
+                </div>
+                <button type="button" onclick="openCreatorModal('slots')" class="creator-only hidden pixel-btn btn-gold px-2.5 py-1 text-[7px] sm:text-[8px]">
+                    ✎ EDIT SLOT
+                </button>
+            </div>
+
+            <section class="w-full pixel-card p-4 sm:p-5 flex flex-col justify-between gap-2.5">
+                <!-- Header Step 5 -->
+                <div class="flex items-center justify-between border-b-3 border-ink pb-1.5">
+                    <h2 class="font-pixel text-[10px] sm:text-xs text-ink">📜 TERMS OF SERVICE</h2>
+                    <span class="bg-xmas-gold border-2 border-ink px-2 py-0.5 font-pixel text-[8px] text-ink">ONLY 35K</span>
+                </div>
+
+                <!-- Running Countdown Until 20 December 2026 -->
+                <div class="pixel-subcard px-3 py-1.5 flex items-center justify-between gap-2 bg-white">
+                    <span class="font-pixel text-[7px] sm:text-[8px] text-xmas-red">⏳ SALE UNTIL 20 DEC 2026</span>
+                    <span id="countdown-step-5" class="font-pixel text-[8px] sm:text-[9px] text-ink">00D : 00H : 00M : 00S</span>
+                </div>
+
+                <!-- Poin ToS Ringkas & Jelas (Tanpa Scroll) -->
+                <div class="pixel-subcard p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 font-vt text-lg sm:text-xl text-ink leading-tight">
+                    <div class="flex items-start gap-1.5">
+                        <span class="font-pixel text-[9px] text-xmas-red mt-1">▶</span>
+                        <span><b>Pengerjaan:</b> 1–7 hari tergantung antrean</span>
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                        <span class="font-pixel text-[9px] text-xmas-red mt-1">▶</span>
+                        <span><b>Revisi:</b> Maks 3×</span>
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                        <span class="font-pixel text-[9px] text-xmas-red mt-1">▶</span>
+                        <span><b>Aturan:</b> No NSFW</span>
+                    </div>
+                    <div class="flex items-start gap-1.5">
+                        <span class="font-pixel text-[9px] text-xmas-red mt-1">▶</span>
+                        <span><b>Bayar:</b> After 50% progress &amp; accept QRIS</span>
+                    </div>
+                </div>
+
+                <!-- Tombol Utama ORDER VIA WHATSAPP & BACK -->
+                <div class="flex flex-col sm:flex-row gap-2.5 pt-0.5">
+                    <button onclick="goToStep(4, 'back')" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-ivory py-3 px-4 text-[9px] sm:text-[10px] order-2 sm:order-1">
+                        ◀ BACK
+                    </button>
+                    <a id="wa-order-btn" href="https://wa.me/6289655995015?text=HI%20LALA%2C%20I%20WANNA%20BUY%20UR%20ART" target="_blank" rel="noopener noreferrer" onclick="prepareWhatsAppOrder(event)" onmouseenter="play8BitSound('hover')" class="pixel-btn btn-green flex-1 py-3 px-4 text-[9px] sm:text-[11px] gap-2 order-1 sm:order-2 no-underline">
+                        <span>🎄</span>
+                        <span>ORDER VIA WHATSAPP</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- =========================================================================
+         MODAL CLOSE-UP PREVIEW SATU PER SATU (UNTUK SAMPLE & YCH)
+    ========================================================================== -->
+    <div id="inspect-modal" class="fixed inset-0 bg-ink/75 z-40 hidden items-center justify-center p-4" onclick="closeInspectModal(event)">
+        <div class="w-full max-w-sm pixel-card p-4 flex flex-col gap-3" onclick="event.stopPropagation()">
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between border-b-3 border-ink pb-2">
+                <span id="modal-inspect-title" class="font-pixel text-[10px] sm:text-xs text-ink">#01 CHIBI</span>
+                <button type="button" onclick="closeInspectModal()" class="pixel-btn btn-red px-2.5 py-1 text-[9px]">
+                    CLOSE [X]
+                </button>
+            </div>
+
+            <!-- Area Gambar Besar Close-Up -->
+            <div id="modal-inspect-stage" class="w-full aspect-square bg-ivory-bg border-3 border-ink flex items-center justify-center overflow-hidden p-3">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Keterangan Singkat Item -->
+            <p id="modal-inspect-desc" class="font-vt text-lg sm:text-xl text-center text-ink leading-tight">
+                Chibi Pixel Art • Full Color • 35K
+            </p>
+
+            <!-- Kontrol Prev / Next Satu Per Satu -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="navigateInspect(-1)" class="pixel-btn btn-ivory py-2.5 text-[9px] sm:text-[10px]">
+                    ◀ PREV
+                </button>
+                <button type="button" onclick="navigateInspect(1)" class="pixel-btn btn-ivory py-2.5 text-[9px] sm:text-[10px]">
+                    NEXT ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL CREATOR EDITOR (EDIT SLOT, SAMPLE & YCH BASE & BGM)
+         Aktif saat URL memiliki ?edit=putihlampu atau ?creator=putihlampu
+    ========================================================================== -->
+    <div id="creator-modal" class="fixed inset-0 bg-ink/80 z-50 hidden items-center justify-center p-3 sm:p-4" onclick="closeCreatorModal(event)">
+        <div class="w-full max-w-lg max-h-[88dvh] pixel-card p-4 flex flex-col gap-3 overflow-hidden" onclick="event.stopPropagation()">
+            <!-- Header Creator Modal -->
+            <div class="flex items-center justify-between border-b-3 border-ink pb-2 shrink-0">
+                <span class="font-pixel text-[10px] sm:text-xs text-xmas-green">★ CREATOR STUDIO</span>
+                <button type="button" onclick="closeCreatorModal()" class="pixel-btn btn-red px-2.5 py-1 text-[9px]">
+                    CLOSE [X]
+                </button>
+            </div>
+
+            <!-- Tab Editor: SLOTS | SAMPLES | YCH | BGM -->
+            <div id="creator-tabs-bar" class="grid grid-cols-4 gap-1.5 shrink-0">
+                <button type="button" id="tab-btn-slots" onclick="switchCreatorTab('slots')" class="pixel-btn btn-gold py-2 text-[7px] sm:text-[8px]">
+                    SLOT
+                </button>
+                <button type="button" id="tab-btn-samples" onclick="switchCreatorTab('samples')" class="pixel-btn btn-ivory py-2 text-[7px] sm:text-[8px]">
+                    SAMPLES
+                </button>
+                <button type="button" id="tab-btn-ych" onclick="switchCreatorTab('ych')" class="pixel-btn btn-ivory py-2 text-[7px] sm:text-[8px]">
+                    YCH BASE
+                </button>
+                <button type="button" id="tab-btn-bgm" onclick="switchCreatorTab('bgm')" class="pixel-btn btn-ivory py-2 text-[7px] sm:text-[8px]">
+                    🎵 BGM
+                </button>
+            </div>
+
+            <!-- Isi Panel Scrollable di Dalam Modal -->
+            <div class="flex-1 overflow-y-auto creator-scroll pr-1 space-y-3">
+                <!-- PANEL 1: EDIT JUMLAH SLOT -->
+                <div id="creator-panel-slots" class="space-y-3">
+                    <div class="pixel-subcard p-3 space-y-2.5">
+                        <p class="font-pixel text-[8px] sm:text-[9px] text-ink">PENGATURAN SLOT TERSEDIA</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-pixel text-[7px] sm:text-[8px] text-ink/80 mb-1">SLOT TERPAKAI</label>
+                                <input id="input-slot-used" type="number" min="0" class="pixel-input w-full px-2.5 py-1.5 text-xl" onchange="syncSlotInputsFromUsed()">
+                            </div>
+                            <div>
+                                <label class="block font-pixel text-[7px] sm:text-[8px] text-ink/80 mb-1">TOTAL KAPASITAS</label>
+                                <input id="input-slot-total" type="number" min="1" class="pixel-input w-full px-2.5 py-1.5 text-xl">
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button type="button" onclick="adjustSlotUsed(-1)" class="pixel-btn btn-ivory px-3 py-1.5 text-[8px]">-1 TERPAKAI</button>
+                            <button type="button" onclick="adjustSlotUsed(1)" class="pixel-btn btn-green px-3 py-1.5 text-[8px]">+1 TERPAKAI</button>
+                            <button type="button" onclick="adjustSlotTotal(5)" class="pixel-btn btn-gold px-3 py-1.5 text-[8px]">+5 TOTAL SLOT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: EDIT / TAMBAH / HAPUS / URUTKAN SAMPLES -->
+                <div id="creator-panel-samples" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-pixel text-[8px] sm:text-[9px] text-ink">DAFTAR SAMPLE ART</span>
+                        <button type="button" onclick="addCreatorItem('samples')" class="pixel-btn btn-green px-2.5 py-1.5 text-[8px]">
+                            + ADD SAMPLE
+                        </button>
+                    </div>
+                    <div id="creator-list-samples" class="space-y-2.5"></div>
+                </div>
+
+                <!-- PANEL 3: EDIT / TAMBAH / HAPUS / URUTKAN YCH BASE -->
+                <div id="creator-panel-ych" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-pixel text-[8px] sm:text-[9px] text-ink">DAFTAR YCH (BARANG MENTAH)</span>
+                        <button type="button" onclick="addCreatorItem('ych')" class="pixel-btn btn-green px-2.5 py-1.5 text-[8px]">
+                            + ADD YCH
+                        </button>
+                    </div>
+                    <div id="creator-list-ych" class="space-y-2.5"></div>
+                </div>
+
+                <!-- PANEL 4: EDIT BACKSOUND (BGM) -->
+                <div id="creator-panel-bgm" class="hidden space-y-2.5">
+                    <div class="pixel-subcard p-3 space-y-2.5 bg-white">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="font-pixel text-[8px] sm:text-[9px] text-ink">BACKSOUND / BACKGROUND MUSIC</p>
+                            <span id="bgm-source-badge" class="bg-xmas-gold border-2 border-ink px-2 py-0.5 font-pixel text-[7px] text-ink">DEFAULT 8-BIT</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="bgm-mode-default" onclick="setDraftBgmMode('default')" class="pixel-btn btn-gold py-2 text-[7px] sm:text-[8px]">
+                                🎹 DEFAULT 8-BIT
+                            </button>
+                            <button type="button" id="bgm-mode-custom" onclick="setDraftBgmMode('custom')" class="pixel-btn btn-ivory py-2 text-[7px] sm:text-[8px]">
+                                🎧 CUSTOM AUDIO
+                            </button>
+                        </div>
+
+                        <div id="bgm-custom-fields" class="hidden space-y-2 pt-1 border-t-2 border-ink/20">
+                            <div>
+                                <label class="block font-pixel text-[7px] text-ink/80 mb-1">JUDUL BACKSOUND</label>
+                                <input id="input-bgm-title" type="text" oninput="updateDraftBgmField('title', this.value)" placeholder="Contoh: Merry Cozy BGM" class="pixel-input w-full px-2.5 py-1 text-lg">
+                            </div>
+
+                            <div>
+                                <label class="block font-pixel text-[7px] text-ink/80 mb-1">UPLOAD FILE AUDIO (MP3 / WAV / OGG)</label>
+                                <label class="pixel-btn btn-gold w-full py-2 text-[8px] cursor-pointer gap-1.5">
+                                    <span>📁 UPLOAD MP3 / WAV / OGG</span>
+                                    <input type="file" accept=".mp3,.wav,.ogg,audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*" class="hidden" onchange="handleBgmFileUpload(this)">
+                                </label>
+                                <p id="bgm-audio-status" class="font-vt text-base text-ink/80 mt-1">Menggunakan Default 8-Bit Backsound.</p>
+                            </div>
+
+                            <div>
+                                <label class="block font-pixel text-[7px] text-ink/80 mb-1">ATAU TEMPEL AUDIO URL (.MP3 / .WAV / .OGG)</label>
+                                <input id="input-bgm-url" type="text" oninput="handleBgmUrlInput(this.value)" placeholder="https://.../backsound.mp3" class="pixel-input w-full px-2.5 py-1 text-base">
+                            </div>
+                        </div>
+
+                        <div class="pt-1 border-t-2 border-ink/20 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="font-pixel text-[7px] sm:text-[8px] text-ink">VOLUME: <span id="bgm-volume-label">40%</span></label>
+                                <label class="inline-flex items-center gap-1.5 cursor-pointer font-pixel text-[7px] sm:text-[8px] text-ink">
+                                    <input id="input-bgm-loop" type="checkbox" checked onchange="updateDraftBgmField('loop', this.checked)" class="w-4 h-4 accent-[#2A6F4E] border-2 border-ink">
+                                    <span>LOOP</span>
+                                </label>
+                            </div>
+                            <input id="input-bgm-volume" type="range" min="0" max="100" value="40" oninput="handleBgmVolumePreview(this.value)" class="w-full accent-[#D62828] cursor-pointer">
+
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button type="button" onclick="previewDraftBgm()" class="pixel-btn btn-green py-2 text-[8px]">
+                                    ▶ PLAY BGM
+                                </button>
+                                <button type="button" onclick="stopBgmPlayback()" class="pixel-btn btn-red py-2 text-[8px]">
+                                    ■ STOP BGM
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Tombol Simpan, Export & Reset -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t-3 border-ink shrink-0">
+                <button type="button" onclick="resetCreatorData()" class="pixel-btn btn-ivory px-2.5 py-2 text-[7px] sm:text-[8px]">
+                    RESET
+                </button>
+                <button type="button" onclick="exportPublicHtmlFile()" class="pixel-btn btn-gold px-2.5 py-2 text-[7px] sm:text-[8px]" title="Download index.html terbaru agar semua perubahan (Slot, BGM, Sample, YCH) tampil ke semua device & client">
+                    ⬇ EXPORT HTML
+                </button>
+                <button type="button" onclick="saveCreatorData()" class="pixel-btn btn-green px-3 py-2 text-[8px] sm:text-[9px]">
+                    💾 SAVE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER COMPACT -->
+    <footer class="w-full text-center pb-2 px-3 z-10 shrink-0">
+        <p class="font-pixel text-[7px] sm:text-[8px] text-ink/70">
+            PUTIHLAMPU'S CRAYON • WA: 0896-5599-5015
+        </p>
+    </footer>
+
+    <!-- =========================================================================
+         JAVASCRIPT: ANIMASI SALJU PIXEL, WEB AUDIO 8-BIT SFX & BGM, SLOTS, SAMPLE, YCH & WA
+    ========================================================================== -->
+    <script id="public-baked-data" type="application/json">null</script>
+
+    <script>
+        const ARTIST_WA_NUMBER = '6289655995015';
+        const DEFAULT_CLIENT_MESSAGE = 'HI LALA, I WANNA BUY UR ART';
+        const SALE_DEADLINE = new Date(2026, 11, 20, 23, 59, 59).getTime();
+        const STORAGE_KEY = 'putihlampu_crayon_commiss_v1';
+
+        // =====================================================================
+        // PENGATURAN SLOT UTAMA (EDIT ANGKA DI SINI SAAT UPDATE DI GITHUB)
+        // Setiap kali angka di bawah ini diubah & di-commit ke GitHub,
+        // semua viewer & seller otomatis melihat angka slot terbaru!
+        // =====================================================================
+        const GITHUB_SLOT_CONFIG = {
+            slotUsed: 0,   // <-- Ubah jumlah slot terpakai di sini (contoh: 3)
+            slotTotal: 20  // <-- Ubah total kapasitas slot di sini (contoh: 20)
+        };
+
+        const DEFAULT_BGM_CONFIG = {
+            mode: 'default',
+            title: 'Default 8-Bit Backsound',
+            src: '',
+            volume: 40,
+            loop: true
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const editParam = (urlParams.get('edit') || urlParams.get('creator') || '').toLowerCase();
+        const IS_CREATOR_MODE = editParam === 'putihlampu';
+        if (IS_CREATOR_MODE) {
+            document.body.classList.add('is-creator');
+        }
+
+        const BUILTIN_SVGS = {
+            sample1: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="5" y="1" width="5" height="1" fill="#1E1B18"/>
+                <rect x="4" y="2" width="1" height="2" fill="#1E1B18"/>
+                <rect x="10" y="2" width="2" height="1" fill="#1E1B18"/>
+                <rect x="5" y="2" width="5" height="2" fill="#D62828"/>
+                <rect x="11" y="3" width="2" height="2" fill="#FFFFFF"/>
+                <rect x="3" y="4" width="10" height="2" fill="#FFFFFF"/>
+                <rect x="3" y="4" width="1" height="7" fill="#1E1B18"/>
+                <rect x="12" y="4" width="1" height="7" fill="#1E1B18"/>
+                <rect x="4" y="6" width="8" height="5" fill="#FDE68A"/>
+                <rect x="5" y="8" width="1" height="2" fill="#1E1B18"/>
+                <rect x="10" y="8" width="1" height="2" fill="#1E1B18"/>
+                <rect x="4" y="11" width="8" height="1" fill="#1E1B18"/>
+                <rect x="4" y="12" width="8" height="3" fill="#2A6F4E"/>
+                <rect x="3" y="12" width="1" height="3" fill="#1E1B18"/>
+                <rect x="12" y="12" width="1" height="3" fill="#1E1B18"/>
+            </svg>`,
+            sample2: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="4" y="1" width="1" height="3" fill="#1E1B18"/>
+                <rect x="11" y="1" width="1" height="3" fill="#1E1B18"/>
+                <rect x="3" y="2" width="1" height="1" fill="#1E1B18"/>
+                <rect x="12" y="2" width="1" height="1" fill="#1E1B18"/>
+                <rect x="4" y="4" width="8" height="1" fill="#1E1B18"/>
+                <rect x="3" y="5" width="1" height="6" fill="#1E1B18"/>
+                <rect x="12" y="5" width="1" height="6" fill="#1E1B18"/>
+                <rect x="4" y="5" width="8" height="6" fill="#B45309"/>
+                <rect x="5" y="7" width="1" height="2" fill="#1E1B18"/>
+                <rect x="10" y="7" width="1" height="2" fill="#1E1B18"/>
+                <rect x="7" y="9" width="2" height="2" fill="#D62828"/>
+                <rect x="4" y="11" width="8" height="1" fill="#1E1B18"/>
+                <rect x="5" y="12" width="6" height="3" fill="#D62828"/>
+            </svg>`,
+            sample3: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="5" y="1" width="6" height="1" fill="#1E1B18"/>
+                <rect x="5" y="2" width="6" height="2" fill="#1E1B18"/>
+                <rect x="4" y="4" width="8" height="1" fill="#1E1B18"/>
+                <rect x="4" y="5" width="1" height="4" fill="#1E1B18"/>
+                <rect x="11" y="5" width="1" height="4" fill="#1E1B18"/>
+                <rect x="5" y="5" width="6" height="4" fill="#FFFFFF"/>
+                <rect x="6" y="6" width="1" height="1" fill="#1E1B18"/>
+                <rect x="9" y="6" width="1" height="1" fill="#1E1B18"/>
+                <rect x="7" y="7" width="3" height="1" fill="#F4A21D"/>
+                <rect x="4" y="9" width="8" height="1" fill="#D62828"/>
+                <rect x="3" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="12" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="4" y="10" width="8" height="4" fill="#FFFFFF"/>
+                <rect x="4" y="14" width="8" height="1" fill="#1E1B18"/>
+            </svg>`,
+            ych1: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="4" y="2" width="8" height="1" fill="#1E1B18"/>
+                <rect x="3" y="3" width="1" height="6" fill="#1E1B18"/>
+                <rect x="12" y="3" width="1" height="6" fill="#1E1B18"/>
+                <rect x="4" y="9" width="8" height="1" fill="#1E1B18"/>
+                <rect x="6" y="5" width="1" height="2" fill="#1E1B18"/>
+                <rect x="9" y="5" width="1" height="2" fill="#1E1B18"/>
+                <rect x="6" y="8" width="4" height="1" fill="#9CA3AF"/>
+                <rect x="5" y="10" width="6" height="4" fill="#F3F4F6"/>
+                <rect x="4" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="11" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="4" y="14" width="8" height="1" fill="#1E1B18"/>
+            </svg>`,
+            ych2: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="2" y="3" width="12" height="1" fill="#1E1B18"/>
+                <rect x="2" y="12" width="12" height="1" fill="#1E1B18"/>
+                <rect x="2" y="4" width="1" height="8" fill="#1E1B18"/>
+                <rect x="13" y="4" width="1" height="8" fill="#1E1B18"/>
+                <rect x="4" y="5" width="3" height="2" fill="#E5E7EB"/>
+                <rect x="9" y="5" width="3" height="2" fill="#E5E7EB"/>
+                <rect x="5" y="9" width="6" height="2" fill="#D1D5DB"/>
+            </svg>`,
+            ych3: `<svg viewBox="0 0 16 16" class="w-4/5 h-4/5" shape-rendering="crispEdges">
+                <rect x="5" y="2" width="6" height="1" fill="#1E1B18"/>
+                <rect x="4" y="3" width="1" height="5" fill="#1E1B18"/>
+                <rect x="11" y="3" width="1" height="5" fill="#1E1B18"/>
+                <rect x="5" y="8" width="6" height="1" fill="#1E1B18"/>
+                <rect x="3" y="9" width="10" height="1" fill="#1E1B18"/>
+                <rect x="3" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="12" y="10" width="1" height="4" fill="#1E1B18"/>
+                <rect x="3" y="14" width="10" height="1" fill="#1E1B18"/>
+                <rect x="6" y="4" width="1" height="2" fill="#1E1B18"/>
+                <rect x="9" y="4" width="1" height="2" fill="#1E1B18"/>
+            </svg>`
+        };
+
+        // Item ke-4 dst. yang langsung masuk ke katalog publik (bisa diedit/diganti via Creator Studio)
+        const EXTRA_PUBLIC_ITEMS = {
+            samples: [
+                {
+                    id: 's-4',
+                    title: '#04 CHIBI+GIF',
+                    desc: 'Chibi Full Color + Animasi/Video Loop • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample1'
+                },
+                {
+                    id: 's-5',
+                    title: '#05 COUPLE',
+                    desc: 'Couple Festive Art • Full Color • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample2'
+                },
+                {
+                    id: 's-6',
+                    title: '#06 HALFBODY',
+                    desc: 'Halfbody Holiday Style • Full Color • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample3'
+                }
+            ],
+            ych: [
+                {
+                    id: 'y-4',
+                    title: '#04 BASE D',
+                    desc: 'YCH Mentah (Belum Jadi) • Pose Couple • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych1'
+                },
+                {
+                    id: 'y-5',
+                    title: '#05 BASE E',
+                    desc: 'YCH Mentah (Belum Jadi) • Pose Santai • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych2'
+                },
+                {
+                    id: 'y-6',
+                    title: '#06 BASE F',
+                    desc: 'YCH Mentah (Belum Jadi) • Pose Ekspresi • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych3'
+                }
+            ]
+        };
+
+        function createDefaultState() {
+            const baseSamples = [
+                {
+                    id: 's-1',
+                    title: '#01 CHIBI',
+                    desc: 'Chibi Full Color • Lineart Tegas • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample1'
+                },
+                {
+                    id: 's-2',
+                    title: '#02 ICON',
+                    desc: 'Holiday Icon • Full Color • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample2'
+                },
+                {
+                    id: 's-3',
+                    title: '#03 OC/ART',
+                    desc: 'Christmas OC/Art • Full Color • Only 35K',
+                    imageSrc: '',
+                    builtinKey: 'sample3'
+                }
+            ];
+
+            const baseYch = [
+                {
+                    id: 'y-1',
+                    title: '#01 BASE A',
+                    desc: 'YCH Mentah (Belum Jadi) • Base Sketsa • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych1'
+                },
+                {
+                    id: 'y-2',
+                    title: '#02 BASE B',
+                    desc: 'YCH Mentah (Belum Jadi) • Pose Half • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych2'
+                },
+                {
+                    id: 'y-3',
+                    title: '#03 BASE C',
+                    desc: 'YCH Mentah (Belum Jadi) • Base Chibi • 35K',
+                    imageSrc: '',
+                    builtinKey: 'ych3'
+                }
+            ];
+
+            const defaultTotal = Math.max(1, parseInt(GITHUB_SLOT_CONFIG.slotTotal, 10) || 20);
+            const defaultUsed = Math.max(0, Math.min(defaultTotal, parseInt(GITHUB_SLOT_CONFIG.slotUsed, 10) || 0));
+            return {
+                slotUsed: defaultUsed,
+                slotTotal: defaultTotal,
+                bgm: JSON.parse(JSON.stringify(DEFAULT_BGM_CONFIG)),
+                samples: [...baseSamples, ...JSON.parse(JSON.stringify(EXTRA_PUBLIC_ITEMS.samples))],
+                ych: [...baseYch, ...JSON.parse(JSON.stringify(EXTRA_PUBLIC_ITEMS.ych))]
+            };
+        }
+
+        function getBakedPublicState() {
+            try {
+                const el = document.getElementById('public-baked-data');
+                if (!el) return null;
+                const raw = (el.textContent || '').trim();
+                if (!raw || raw === 'null') return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return null;
+                return parsed;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function sanitizeStateObject(parsed, fallback) {
+            const slotTotal = Math.max(1, parseInt(parsed.slotTotal, 10) || 20);
+            const slotUsed = Math.max(0, Math.min(slotTotal, parseInt(parsed.slotUsed, 10) || 0));
+            const samples = Array.isArray(parsed.samples) && parsed.samples.length > 0 ? parsed.samples : fallback.samples;
+            const ych = Array.isArray(parsed.ych) && parsed.ych.length > 0 ? parsed.ych : fallback.ych;
+            const bgm = parsed.bgm && typeof parsed.bgm === 'object'
+                ? {
+                    mode: parsed.bgm.mode === 'custom' ? 'custom' : 'default',
+                    title: parsed.bgm.title || DEFAULT_BGM_CONFIG.title,
+                    src: parsed.bgm.src || '',
+                    volume: Math.max(0, Math.min(100, Number.isFinite(Number(parsed.bgm.volume)) ? Number(parsed.bgm.volume) : 40)),
+                    loop: parsed.bgm.loop !== false
+                }
+                : JSON.parse(JSON.stringify(DEFAULT_BGM_CONFIG));
+            return {
+                slotUsed,
+                slotTotal,
+                bgm,
+                samples,
+                ych,
+                updatedAt: Number(parsed.updatedAt) || 0
+            };
+        }
+
+        function applyGithubSlotOverride(stateObj) {
+            const total = Math.max(1, parseInt(GITHUB_SLOT_CONFIG.slotTotal, 10) || stateObj.slotTotal || 20);
+            const used = Math.max(0, Math.min(total, parseInt(GITHUB_SLOT_CONFIG.slotUsed, 10) || 0));
+            return {
+                ...stateObj,
+                slotUsed: used,
+                slotTotal: total
+            };
+        }
+
+        function loadAppState() {
+            const fallback = createDefaultState();
+            const bakedRaw = getBakedPublicState();
+            const baked = bakedRaw ? sanitizeStateObject(bakedRaw, fallback) : null;
+            const basePublicState = applyGithubSlotOverride(baked || fallback);
+
+            // Untuk pengunjung publik (tanpa ?edit=putihlampu), selalu tampilkan data publik terbaru
+            // dari file GitHub/Vercel (termasuk GITHUB_SLOT_CONFIG) agar tidak tertahan cache lama.
+            if (!IS_CREATOR_MODE) {
+                return basePublicState;
+            }
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return basePublicState;
+                }
+                const local = sanitizeStateObject(JSON.parse(raw), basePublicState);
+                if (baked && baked.updatedAt >= local.updatedAt) {
+                    return basePublicState;
+                }
+                return local;
+            } catch (e) {
+                return basePublicState;
+            }
+        }
+
+        let appState = loadAppState();
+        let currentStep = 1;
+        let activeSampleIndex = 0;
+        let activeYchIndex = 0;
+        let inspectKind = 'samples';
+        let draftState = null;
+        let activeCreatorTab = 'slots';
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 1600);
+        }
+
+        function renderSlotBadges() {
+            const label = `SLOT ${appState.slotUsed}/${appState.slotTotal}`;
+            document.querySelectorAll('.slot-badge-el').forEach(el => {
+                el.textContent = label;
+            });
+        }
+
+        function isVideoMediaSource(src) {
+            if (!src || typeof src !== 'string') return false;
+            const trimmed = src.trim();
+            if (trimmed.startsWith('data:video/')) return true;
+            return /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(trimmed);
+        }
+
+        function renderArtworkVisual(item, fallbackKey, options = {}) {
+            if (item && item.imageSrc) {
+                const safeTitle = (item.title || 'Artwork').replace(/"/g, '&quot;');
+                const safeSrc = item.imageSrc.replace(/"/g, '&quot;');
+                if (isVideoMediaSource(item.imageSrc)) {
+                    const controlsAttr = options.controls ? 'controls' : '';
+                    return `<video src="${safeSrc}" title="${safeTitle}" class="w-full h-full object-cover" autoplay loop muted playsinline ${controlsAttr}></video>`;
+                }
+                return `<img src="${safeSrc}" alt="${safeTitle}" class="w-full h-full object-cover" onerror="this.style.display='none'">`;
+            }
+            const key = (item && item.builtinKey) || fallbackKey || 'sample1';
+            return BUILTIN_SVGS[key] || BUILTIN_SVGS.sample1;
+        }
+
+        function scrollGalleryToIndex(galleryEl, idx) {
+            if (!galleryEl || !galleryEl.children[idx]) return;
+            const targetCard = galleryEl.children[idx];
+            galleryEl.scrollTo({
+                left: Math.max(0, targetCard.offsetLeft - galleryEl.offsetLeft),
+                behavior: 'smooth'
+            });
+        }
+
+        function renderSampleGallery() {
+            const gallery = document.getElementById('sample-gallery');
+            const hint = document.getElementById('sample-scroll-hint');
+            if (!gallery) return;
+            if (activeSampleIndex >= appState.samples.length) {
+                activeSampleIndex = Math.max(0, appState.samples.length - 1);
+            }
+            gallery.className = 'gallery-slider';
+            const itemBasisStyle = appState.samples.length <= 2
+                ? `flex: 0 0 calc((100% - ${(appState.samples.length - 1) * 0.5}rem) / ${appState.samples.length}); min-width: calc((100% - ${(appState.samples.length - 1) * 0.5}rem) / ${appState.samples.length});`
+                : '';
+            gallery.innerHTML = appState.samples.map((item, idx) => {
+                const isSelected = idx === activeSampleIndex;
+                return `
+                    <div style="${itemBasisStyle}" onclick="selectAndInspectSample(${idx})" onmouseenter="play8BitSound('hover')" class="gallery-slide-item sample-card pixel-subcard p-2 flex flex-col items-center gap-1.5 ${isSelected ? 'ring-2 ring-xmas-red bg-white' : ''}">
+                        <div class="w-full aspect-square bg-ivory-bg border-2 border-ink flex items-center justify-center overflow-hidden">
+                            ${renderArtworkVisual(item, 'sample1')}
+                        </div>
+                        <span class="font-pixel text-[7px] sm:text-[8px] text-ink truncate w-full text-center">${item.title || 'SAMPLE'}</span>
+                    </div>
+                `;
+            }).join('');
+            if (hint) {
+                hint.textContent = `TOTAL ${appState.samples.length} SAMPLE • GESER ATAU KLIK ◀ ▶`;
+            }
+            scrollGalleryToIndex(gallery, activeSampleIndex);
+        }
+
+        function renderYchGallery() {
+            const gallery = document.getElementById('ych-gallery');
+            const hint = document.getElementById('ych-scroll-hint');
+            if (!gallery) return;
+            if (activeYchIndex >= appState.ych.length) {
+                activeYchIndex = Math.max(0, appState.ych.length - 1);
+            }
+            gallery.className = 'gallery-slider';
+            const itemBasisStyle = appState.ych.length <= 2
+                ? `flex: 0 0 calc((100% - ${(appState.ych.length - 1) * 0.5}rem) / ${appState.ych.length}); min-width: calc((100% - ${(appState.ych.length - 1) * 0.5}rem) / ${appState.ych.length});`
+                : '';
+            gallery.innerHTML = appState.ych.map((item, idx) => {
+                const isSelected = idx === activeYchIndex;
+                return `
+                    <div style="${itemBasisStyle}" onclick="selectAndInspectYch(${idx})" onmouseenter="play8BitSound('hover')" class="gallery-slide-item sample-card pixel-subcard p-2 flex flex-col items-center gap-1.5 ${isSelected ? 'ring-2 ring-xmas-green bg-white' : ''}">
+                        <div class="w-full aspect-square bg-ivory-bg border-2 border-ink flex items-center justify-center overflow-hidden">
+                            ${renderArtworkVisual(item, 'ych1')}
+                        </div>
+                        <span class="font-pixel text-[7px] sm:text-[8px] text-ink truncate w-full text-center">${item.title || 'YCH BASE'}</span>
+                    </div>
+                `;
+            }).join('');
+            if (hint) {
+                hint.textContent = `TOTAL ${appState.ych.length} YCH • GESER ATAU KLIK ◀ ▶`;
+            }
+            scrollGalleryToIndex(gallery, activeYchIndex);
+        }
+
+        function refreshAllDynamicViews() {
+            renderSlotBadges();
+            renderSampleGallery();
+            renderYchGallery();
+        }
+
+        function slideGalleryBy(kind, dir) {
+            play8BitSound('hover');
+            const isYch = kind === 'ych';
+            const list = isYch ? appState.ych : appState.samples;
+            const galleryEl = document.getElementById(isYch ? 'ych-gallery' : 'sample-gallery');
+            if (!list || !list.length || !galleryEl) return;
+            if (isYch) {
+                activeYchIndex = Math.max(0, Math.min(list.length - 1, activeYchIndex + dir));
+                renderYchGallery();
+            } else {
+                activeSampleIndex = Math.max(0, Math.min(list.length - 1, activeSampleIndex + dir));
+                renderSampleGallery();
+            }
+        }
+
+        function selectAndInspectSample(idx) {
+            activeSampleIndex = idx;
+            renderSampleGallery();
+            openInspectModal('samples', idx);
+        }
+
+        function selectAndInspectYch(idx) {
+            activeYchIndex = idx;
+            renderYchGallery();
+            openInspectModal('ych', idx);
+        }
+
+        function openInspectModal(kind, idx) {
+            inspectKind = kind === 'ych' ? 'ych' : 'samples';
+            const list = appState[inspectKind];
+            if (!list || !list.length) return;
+            const safeIdx = ((idx % list.length) + list.length) % list.length;
+            if (inspectKind === 'ych') {
+                activeYchIndex = safeIdx;
+                renderYchGallery();
+            } else {
+                activeSampleIndex = safeIdx;
+                renderSampleGallery();
+            }
+            const item = list[safeIdx];
+            play8BitSound('zoom');
+            document.getElementById('modal-inspect-title').textContent = item.title || 'PREVIEW';
+            document.getElementById('modal-inspect-stage').innerHTML = renderArtworkVisual(item, inspectKind === 'ych' ? 'ych1' : 'sample1', { controls: true });
+            document.getElementById('modal-inspect-desc').textContent = item.desc || 'Only 35K';
+            const modal = document.getElementById('inspect-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInspectModal(event) {
+            if (event && event.target !== document.getElementById('inspect-modal')) return;
+            play8BitSound('back');
+            const modal = document.getElementById('inspect-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function navigateInspect(delta) {
+            const list = appState[inspectKind];
+            if (!list || !list.length) return;
+            const currentIdx = inspectKind === 'ych' ? activeYchIndex : activeSampleIndex;
+            openInspectModal(inspectKind, currentIdx + delta);
+        }
+
+        // --- 2. WEB AUDIO API 8-BIT SFX & BACKSOUND (BGM) ENGINE ---
+        let soundEnabled = true;
+        let bgmEnabled = true;
+        let bgmUnlocked = false;
+        let audioCtx = null;
+        let customBgmPlayer = null;
+        let defaultBgmTimer = null;
+        let defaultBgmStep = 0;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function updateBgmToggleUI() {
+            const iconEl = document.getElementById('bgm-icon');
+            const labelEl = document.getElementById('bgm-label');
+            const btnEl = document.getElementById('bgm-toggle-btn');
+            if (iconEl) iconEl.textContent = bgmEnabled ? '🎶' : '🔇';
+            if (labelEl) labelEl.textContent = bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
+            if (btnEl) {
+                btnEl.classList.toggle('btn-gold', bgmEnabled);
+                btnEl.classList.toggle('btn-ivory', !bgmEnabled);
+            }
+        }
+
+        function stopDefaultBgm() {
+            if (defaultBgmTimer) {
+                clearInterval(defaultBgmTimer);
+                defaultBgmTimer = null;
+            }
+        }
+
+        function stopCustomBgm() {
+            if (customBgmPlayer) {
+                try {
+                    customBgmPlayer.pause();
+                    customBgmPlayer.currentTime = 0;
+                } catch (e) {}
+            }
+        }
+
+        function stopBgmPlayback() {
+            stopDefaultBgm();
+            stopCustomBgm();
+        }
+
+        function startDefaultBgmLoop(cfg) {
+            stopDefaultBgm();
+            stopCustomBgm();
+            if (!bgmEnabled) return;
+            try {
+                initAudio();
+                const notes = [
+                    523.25, 0, 659.25, 0, 783.99, 0, 659.25, 0,
+                    587.33, 0, 698.46, 0, 880.00, 0, 698.46, 0,
+                    659.25, 0, 783.99, 0, 987.77, 0, 783.99, 0,
+                    698.46, 0, 659.25, 0, 587.33, 0, 523.25, 0
+                ];
+                defaultBgmStep = 0;
+
+                const tick = () => {
+                    if (!bgmEnabled) return;
+                    const activeCfg = cfg || appState.bgm || DEFAULT_BGM_CONFIG;
+                    const vol = Math.max(0, Math.min(1, (activeCfg.volume ?? 40) / 100));
+                    const freq = notes[defaultBgmStep];
+                    defaultBgmStep++;
+
+                    if (defaultBgmStep >= notes.length) {
+                        if (activeCfg.loop === false) {
+                            stopDefaultBgm();
+                            return;
+                        }
+                        defaultBgmStep = 0;
+                    }
+
+                    if (freq > 0 && vol > 0 && audioCtx && audioCtx.state === 'running') {
+                        const now = audioCtx.currentTime;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.03 * vol, now);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.16);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.17);
+                    }
+                };
+
+                tick();
+                defaultBgmTimer = setInterval(tick, 185);
+            } catch (e) {}
+        }
+
+        function playBacksound(overrideCfg = null) {
+            const cfg = overrideCfg || appState.bgm || DEFAULT_BGM_CONFIG;
+            if (!bgmEnabled) return;
+
+            if (cfg.mode === 'custom' && cfg.src) {
+                stopDefaultBgm();
+                try {
+                    if (!customBgmPlayer) {
+                        customBgmPlayer = new Audio();
+                    }
+                    if (customBgmPlayer.src !== cfg.src) {
+                        customBgmPlayer.pause();
+                        customBgmPlayer.src = cfg.src;
+                    }
+                    customBgmPlayer.loop = cfg.loop !== false;
+                    customBgmPlayer.volume = Math.max(0, Math.min(1, (cfg.volume ?? 40) / 100));
+                    const p = customBgmPlayer.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(() => {});
+                    }
+                } catch (e) {}
+            } else {
+                startDefaultBgmLoop(cfg);
+            }
+        }
+
+        function unlockBacksoundOnFirstInteraction() {
+            if (bgmUnlocked) return;
+            bgmUnlocked = true;
+            initAudio();
+            if (bgmEnabled) {
+                playBacksound();
+            }
+        }
+
+        ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+            window.addEventListener(evtName, unlockBacksoundOnFirstInteraction, { passive: true });
+        });
+
+        function toggleBacksound() {
+            unlockBacksoundOnFirstInteraction();
+            bgmEnabled = !bgmEnabled;
+            updateBgmToggleUI();
+            if (bgmEnabled) {
+                playBacksound();
+                play8BitSound('coin');
+                showToast('BGM ON');
+            } else {
+                stopBgmPlayback();
+                showToast('BGM OFF');
+            }
+        }
+
+        function play8BitSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'jingle') {
+                    const notes = [
+                        { f: 659.25, t: 0.00, d: 0.10 },
+                        { f: 659.25, t: 0.13, d: 0.10 },
+                        { f: 659.25, t: 0.26, d: 0.20 },
+                        { f: 659.25, t: 0.50, d: 0.10 },
+                        { f: 783.99, t: 0.63, d: 0.10 },
+                        { f: 523.25, t: 0.76, d: 0.12 },
+                        { f: 587.33, t: 0.90, d: 0.10 },
+                        { f: 659.25, t: 1.03, d: 0.28 }
+                    ];
+                    notes.forEach(n => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(n.f, now + n.t);
+                        gain.gain.setValueAtTime(0.06, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.d);
+                    });
+                    return;
+                }
+
+                if (type === 'fanfare') {
+                    const notes = [
+                        { f: 523.25, t: 0.00, d: 0.09 },
+                        { f: 659.25, t: 0.10, d: 0.09 },
+                        { f: 783.99, t: 0.20, d: 0.09 },
+                        { f: 1046.50, t: 0.30, d: 0.28 }
+                    ];
+                    notes.forEach(n => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(n.f, now + n.t);
+                        gain.gain.setValueAtTime(0.07, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.d);
+                    });
+                    return;
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'square';
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'coin') {
+                    osc.frequency.setValueAtTime(987.77, now);
+                    osc.frequency.setValueAtTime(1318.51, now + 0.07);
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                    osc.start(now);
+                    osc.stop(now + 0.26);
+                } else if (type === 'back') {
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(311.13, now + 0.07);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+                    osc.start(now);
+                    osc.stop(now + 0.20);
+                } else if (type === 'zoom') {
+                    osc.frequency.setValueAtTime(587.33, now);
+                    osc.frequency.setValueAtTime(880, now + 0.05);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } else if (type === 'hover') {
+                    osc.frequency.setValueAtTime(720, now);
+                    gain.gain.setValueAtTime(0.02, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔔' : '🔇';
+            document.getElementById('sound-label').textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+            if (soundEnabled) {
+                initAudio();
+                play8BitSound('coin');
+            }
+        }
+
+        // --- 3. NAVIGASI BERTAHAP (STEP 1 -> 2 -> 3 -> 4 -> 5) ---
+        function goToStep(stepNumber, soundType) {
+            unlockBacksoundOnFirstInteraction();
+            if (soundType) play8BitSound(soundType);
+            currentStep = Math.max(1, Math.min(5, stepNumber));
+            for (let i = 1; i <= 5; i++) {
+                const el = document.getElementById(`step-${i}`);
+                if (!el) continue;
+                if (i === currentStep) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            }
+            const indicator = document.getElementById('step-indicator');
+            if (indicator) {
+                indicator.textContent = `STEP ${currentStep}/5`;
+            }
+        }
+
+        // --- 4. LIVE COUNTDOWN S.D. 20 DESEMBER 2026 ---
+        function updateSaleCountdowns() {
+            const now = Date.now();
+            const diff = Math.max(0, SALE_DEADLINE - now);
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const compactStr = `${pad(days)}D:${pad(hours)}H:${pad(mins)}M:${pad(secs)}S`;
+            const spacedStr = `${pad(days)}D : ${pad(hours)}H : ${pad(mins)}M : ${pad(secs)}S`;
+
+            ['global-sale-countdown', 'countdown-step-1', 'countdown-step-2', 'countdown-step-3', 'countdown-step-4'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = compactStr;
+            });
+            const step5El = document.getElementById('countdown-step-5');
+            if (step5El) step5El.textContent = spacedStr;
+        }
+        updateSaleCountdowns();
+        setInterval(updateSaleCountdowns, 1000);
+
+        // --- 5. CREATOR MODE EDITOR (SLOTS, SAMPLES, YCH BASE & BGM) ---
+        function openCreatorModal(initialTab = 'slots') {
+            if (!IS_CREATOR_MODE) return;
+            unlockBacksoundOnFirstInteraction();
+            play8BitSound('coin');
+            draftState = JSON.parse(JSON.stringify(appState));
+            if (!draftState.bgm) {
+                draftState.bgm = JSON.parse(JSON.stringify(DEFAULT_BGM_CONFIG));
+            }
+
+            document.getElementById('input-slot-used').value = draftState.slotUsed;
+            document.getElementById('input-slot-total').value = draftState.slotTotal;
+
+            renderCreatorItemsList('samples');
+            renderCreatorItemsList('ych');
+            renderCreatorBgmTab();
+            switchCreatorTab(initialTab);
+
+            const modal = document.getElementById('creator-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCreatorModal(event) {
+            if (event && event.target !== document.getElementById('creator-modal')) return;
+            play8BitSound('back');
+            const modal = document.getElementById('creator-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (bgmEnabled && bgmUnlocked) {
+                playBacksound(appState.bgm);
+            } else {
+                stopBgmPlayback();
+            }
+        }
+
+        function switchCreatorTab(tab) {
+            activeCreatorTab = tab;
+            ['slots', 'samples', 'ych', 'bgm'].forEach(t => {
+                const panel = document.getElementById(`creator-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.classList.remove('btn-ivory');
+                    btn.classList.add('btn-gold');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('btn-gold');
+                    btn.classList.add('btn-ivory');
+                }
+            });
+        }
+
+        function renderCreatorBgmTab() {
+            if (!draftState || !draftState.bgm) return;
+            const bgm = draftState.bgm;
+            const isCustom = bgm.mode === 'custom';
+
+            const btnDefault = document.getElementById('bgm-mode-default');
+            const btnCustom = document.getElementById('bgm-mode-custom');
+            const customFields = document.getElementById('bgm-custom-fields');
+            const badge = document.getElementById('bgm-source-badge');
+
+            if (btnDefault && btnCustom) {
+                btnDefault.classList.toggle('btn-gold', !isCustom);
+                btnDefault.classList.toggle('btn-ivory', isCustom);
+                btnCustom.classList.toggle('btn-gold', isCustom);
+                btnCustom.classList.toggle('btn-ivory', !isCustom);
+            }
+            if (customFields) {
+                customFields.classList.toggle('hidden', !isCustom);
+            }
+            if (badge) {
+                badge.textContent = isCustom ? 'CUSTOM BGM' : 'DEFAULT 8-BIT';
+            }
+
+            const titleInput = document.getElementById('input-bgm-title');
+            const urlInput = document.getElementById('input-bgm-url');
+            const volInput = document.getElementById('input-bgm-volume');
+            const volLabel = document.getElementById('bgm-volume-label');
+            const loopInput = document.getElementById('input-bgm-loop');
+            const statusEl = document.getElementById('bgm-audio-status');
+
+            if (titleInput) titleInput.value = bgm.title || '';
+            if (urlInput) urlInput.value = (bgm.src && !bgm.src.startsWith('data:')) ? bgm.src : '';
+            if (volInput) volInput.value = bgm.volume ?? 40;
+            if (volLabel) volLabel.textContent = `${bgm.volume ?? 40}%`;
+            if (loopInput) loopInput.checked = bgm.loop !== false;
+
+            if (statusEl) {
+                if (!isCustom) {
+                    statusEl.textContent = 'Menggunakan Default 8-Bit Backsound.';
+                } else if (bgm.src && bgm.src.startsWith('data:')) {
+                    const kb = Math.round((bgm.src.length * 3) / 4 / 1024);
+                    statusEl.textContent = `✔ File audio siap di-export ke HTML (${kb} KB).`;
+                } else if (bgm.src) {
+                    statusEl.textContent = '✔ Audio URL aktif.';
+                } else {
+                    statusEl.textContent = 'Pilih file MP3/WAV/OGG atau tempel Audio URL.';
+                }
+            }
+        }
+
+        function setDraftBgmMode(mode) {
+            if (!draftState) return;
+            draftState.bgm.mode = mode === 'custom' ? 'custom' : 'default';
+            play8BitSound('hover');
+            renderCreatorBgmTab();
+        }
+
+        function updateDraftBgmField(field, value) {
+            if (!draftState || !draftState.bgm) return;
+            draftState.bgm[field] = value;
+        }
+
+        function handleBgmUrlInput(value) {
+            if (!draftState || !draftState.bgm) return;
+            draftState.bgm.src = value.trim();
+            if (draftState.bgm.src) {
+                draftState.bgm.mode = 'custom';
+            }
+            renderCreatorBgmTab();
+        }
+
+        function handleBgmFileUpload(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file || !draftState) return;
+
+            if (file.size > 3.5 * 1024 * 1024) {
+                showToast('FILE TERLALU BESAR!');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                draftState.bgm.mode = 'custom';
+                draftState.bgm.src = evt.target.result;
+                if (!draftState.bgm.title || draftState.bgm.title === DEFAULT_BGM_CONFIG.title) {
+                    draftState.bgm.title = file.name.replace(/\.[^/.]+$/, '');
+                }
+                play8BitSound('coin');
+                renderCreatorBgmTab();
+                showToast('AUDIO DIMUAT');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleBgmVolumePreview(val) {
+            const num = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+            if (draftState && draftState.bgm) {
+                draftState.bgm.volume = num;
+            }
+            const label = document.getElementById('bgm-volume-label');
+            if (label) label.textContent = `${num}%`;
+            if (customBgmPlayer) {
+                customBgmPlayer.volume = num / 100;
+            }
+        }
+
+        function previewDraftBgm() {
+            if (!draftState || !draftState.bgm) return;
+            bgmUnlocked = true;
+            if (!bgmEnabled) {
+                bgmEnabled = true;
+                updateBgmToggleUI();
+            }
+            playBacksound(draftState.bgm);
+            showToast('PLAYING BGM');
+        }
+
+        function adjustSlotUsed(delta) {
+            const usedEl = document.getElementById('input-slot-used');
+            const totalEl = document.getElementById('input-slot-total');
+            const total = Math.max(1, parseInt(totalEl.value, 10) || 20);
+            const nextUsed = Math.max(0, Math.min(total, (parseInt(usedEl.value, 10) || 0) + delta));
+            usedEl.value = nextUsed;
+            play8BitSound('hover');
+        }
+
+        function adjustSlotTotal(delta) {
+            const totalEl = document.getElementById('input-slot-total');
+            const nextTotal = Math.max(1, (parseInt(totalEl.value, 10) || 20) + delta);
+            totalEl.value = nextTotal;
+            syncSlotInputsFromUsed();
+            play8BitSound('hover');
+        }
+
+        function syncSlotInputsFromUsed() {
+            const usedEl = document.getElementById('input-slot-used');
+            const totalEl = document.getElementById('input-slot-total');
+            const total = Math.max(1, parseInt(totalEl.value, 10) || 20);
+            const used = Math.max(0, Math.min(total, parseInt(usedEl.value, 10) || 0));
+            totalEl.value = total;
+            usedEl.value = used;
+        }
+
+        function renderCreatorItemsList(kind) {
+            if (!draftState) return;
+            const list = draftState[kind];
+            const container = document.getElementById(`creator-list-${kind}`);
+            if (!container) return;
+
+            container.innerHTML = list.map((item, idx) => `
+                <div class="pixel-subcard p-2.5 space-y-2 bg-white">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-pixel text-[8px] text-ink">${kind.toUpperCase()} #${idx + 1}</span>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="moveCreatorItem('${kind}', ${idx}, -1)" class="pixel-btn btn-ivory px-2 py-0.5 text-[7px]">▲</button>
+                            <button type="button" onclick="moveCreatorItem('${kind}', ${idx}, 1)" class="pixel-btn btn-ivory px-2 py-0.5 text-[7px]">▼</button>
+                            <button type="button" onclick="removeCreatorItem('${kind}', ${idx})" class="pixel-btn btn-red px-2 py-0.5 text-[7px]">DEL</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" value="${(item.title || '').replace(/"/g, '&quot;')}" oninput="updateCreatorField('${kind}', ${idx}, 'title', this.value)" placeholder="Judul item" class="pixel-input px-2 py-1 text-lg">
+                        <input type="text" value="${(item.desc || '').replace(/"/g, '&quot;')}" oninput="updateCreatorField('${kind}', ${idx}, 'desc', this.value)" placeholder="Catatan / status mentah" class="pixel-input px-2 py-1 text-lg">
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-12 h-12 bg-ivory-bg border-2 border-ink flex items-center justify-center overflow-hidden shrink-0">
+                            ${renderArtworkVisual(item, kind === 'ych' ? 'ych1' : 'sample1')}
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col sm:flex-row gap-1.5 items-stretch sm:items-center">
+                            <input type="text" value="${(item.imageSrc && !item.imageSrc.startsWith('data:') ? item.imageSrc : '').replace(/"/g, '&quot;')}" oninput="updateCreatorField('${kind}', ${idx}, 'imageSrc', this.value)" placeholder="${item.imageSrc && item.imageSrc.startsWith('data:') ? '✔ File gambar/video terpasang' : 'URL gambar / video .mp4/.webm'}" class="pixel-input flex-1 min-w-0 px-2 py-1 text-base">
+                            <label class="pixel-btn btn-gold px-2.5 py-1.5 text-[7px] sm:text-[8px] cursor-pointer shrink-0">
+                                <span>📁 UPLOAD</span>
+                                <input type="file" accept="image/*,video/*" class="hidden" onchange="handleCreatorFileUpload('${kind}', ${idx}, this)">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateCreatorField(kind, idx, field, value) {
+            if (!draftState || !draftState[kind][idx]) return;
+            draftState[kind][idx][field] = value;
+        }
+
+        function handleCreatorFileUpload(kind, idx, inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file || !draftState || !draftState[kind][idx]) return;
+            const isVid = file.type.startsWith('video/') || /\.(mp4|webm|ogg|mov|m4v)$/i.test(file.name);
+            if (isVid) {
+                if (file.size > 3.5 * 1024 * 1024) {
+                    showToast('VIDEO >3.5MB! PAKAI URL');
+                    inputEl.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    draftState[kind][idx].imageSrc = evt.target.result;
+                    play8BitSound('coin');
+                    renderCreatorItemsList(kind);
+                    showToast('VIDEO DIMUAT');
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+
+            // Kompres & resize gambar otomatis (maks 960px) agar ringan di-export ke HTML & tidak penuh di storage
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 960;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w >= h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const isPng = file.type === 'image/png';
+                    const compressedDataUrl = isPng
+                        ? canvas.toDataURL('image/png')
+                        : canvas.toDataURL('image/webp', 0.86);
+                    draftState[kind][idx].imageSrc = compressedDataUrl;
+                    play8BitSound('coin');
+                    renderCreatorItemsList(kind);
+                    showToast('GAMBAR DIMUAT');
+                };
+                img.onerror = function() {
+                    draftState[kind][idx].imageSrc = evt.target.result;
+                    play8BitSound('coin');
+                    renderCreatorItemsList(kind);
+                    showToast('GAMBAR DIMUAT');
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addCreatorItem(kind) {
+            if (!draftState) return;
+            const num = draftState[kind].length + 1;
+            const isYch = kind === 'ych';
+            draftState[kind].push({
+                id: `${kind}-${Date.now()}`,
+                title: `#${String(num).padStart(2, '0')} ${isYch ? 'BASE' : 'ART'}`,
+                desc: isYch ? 'YCH Mentah (Belum Jadi) • Only 35K' : 'Full Color • Lineart Tegas • Only 35K',
+                imageSrc: '',
+                builtinKey: isYch ? 'ych1' : 'sample1'
+            });
+            play8BitSound('coin');
+            renderCreatorItemsList(kind);
+        }
+
+        function removeCreatorItem(kind, idx) {
+            if (!draftState || draftState[kind].length <= 1) {
+                showToast('MINIMAL 1 ITEM');
+                return;
+            }
+            draftState[kind].splice(idx, 1);
+            play8BitSound('back');
+            renderCreatorItemsList(kind);
+        }
+
+        function moveCreatorItem(kind, idx, delta) {
+            if (!draftState) return;
+            const list = draftState[kind];
+            const target = idx + delta;
+            if (target < 0 || target >= list.length) return;
+            const temp = list[idx];
+            list[idx] = list[target];
+            list[target] = temp;
+            play8BitSound('hover');
+            renderCreatorItemsList(kind);
+        }
+
+        function saveCreatorData() {
+            if (!draftState) return;
+            const total = Math.max(1, parseInt(document.getElementById('input-slot-total').value, 10) || 20);
+            const used = Math.max(0, Math.min(total, parseInt(document.getElementById('input-slot-used').value, 10) || 0));
+
+            appState = {
+                slotUsed: used,
+                slotTotal: total,
+                bgm: draftState.bgm ? JSON.parse(JSON.stringify(draftState.bgm)) : JSON.parse(JSON.stringify(DEFAULT_BGM_CONFIG)),
+                samples: draftState.samples.length ? JSON.parse(JSON.stringify(draftState.samples)) : createDefaultState().samples,
+                ych: draftState.ych.length ? JSON.parse(JSON.stringify(draftState.ych)) : createDefaultState().ych,
+                updatedAt: Date.now()
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('STORAGE PENUH');
+            }
+
+            refreshAllDynamicViews();
+            if (bgmEnabled && bgmUnlocked) {
+                playBacksound(appState.bgm);
+            }
+            play8BitSound('fanfare');
+            showToast('SAVED!');
+            closeCreatorModal();
+        }
+
+        function resetCreatorData() {
+            appState = createDefaultState();
+            draftState = JSON.parse(JSON.stringify(appState));
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+
+            document.getElementById('input-slot-used').value = appState.slotUsed;
+            document.getElementById('input-slot-total').value = appState.slotTotal;
+            renderCreatorItemsList('samples');
+            renderCreatorItemsList('ych');
+            renderCreatorBgmTab();
+            refreshAllDynamicViews();
+            if (bgmEnabled && bgmUnlocked) {
+                playBacksound(appState.bgm);
+            }
+            play8BitSound('back');
+            showToast('RESET OK');
+        }
+
+        function exportPublicHtmlFile() {
+            saveCreatorData();
+            try {
+                // Pastikan semua modal (creator & inspect) tertutup sebelum mengambil snapshot HTML
+                const creatorModal = document.getElementById('creator-modal');
+                if (creatorModal) {
+                    creatorModal.classList.add('hidden');
+                    creatorModal.classList.remove('flex');
+                }
+                const inspectModal = document.getElementById('inspect-modal');
+                if (inspectModal) {
+                    inspectModal.classList.add('hidden');
+                    inspectModal.classList.remove('flex');
+                }
+
+                // Kembalikan tampilan ke Step 1 & reset galeri ke indeks pertama untuk publik
+                activeSampleIndex = 0;
+                activeYchIndex = 0;
+                refreshAllDynamicViews();
+                goToStep(1);
+
+                // Hapus sementara class is-creator dari body agar HTML publik bersih
+                const hadCreatorClass = document.body.classList.contains('is-creator');
+                document.body.classList.remove('is-creator');
+
+                // Tanamkan seluruh data terbaru ke tag JSON #public-baked-data sebelum snapshot DOM
+                const bakedPayload = {
+                    slotUsed: appState.slotUsed,
+                    slotTotal: appState.slotTotal,
+                    bgm: appState.bgm || DEFAULT_BGM_CONFIG,
+                    samples: appState.samples,
+                    ych: appState.ych,
+                    updatedAt: Date.now()
+                };
+                const safeJson = JSON.stringify(bakedPayload).replace(/<\//g, '<\\/');
+                let bakedEl = document.getElementById('public-baked-data');
+                if (!bakedEl) {
+                    bakedEl = document.createElement('script');
+                    bakedEl.id = 'public-baked-data';
+                    bakedEl.type = 'application/json';
+                    document.body.appendChild(bakedEl);
+                }
+                bakedEl.textContent = safeJson;
+
+                const cleanDoc = document.documentElement.outerHTML.replace(
+                    /const GITHUB_SLOT_CONFIG = \{[\s\S]*?\};/,
+                    `const GITHUB_SLOT_CONFIG = {\n            slotUsed: ${appState.slotUsed},   // <-- Ubah jumlah slot terpakai di sini (contoh: 3)\n            slotTotal: ${appState.slotTotal}  // <-- Ubah total kapasitas slot di sini (contoh: 20)\n        };`
+                );
+                const updatedHtml = '<!DOCTYPE html>\n' + cleanDoc;
+
+                if (hadCreatorClass) {
+                    document.body.classList.add('is-creator');
+                }
+
+                const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'index.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('EXPORTED index.html!');
+            } catch (e) {
+                showToast('GAGAL EXPORT');
+            }
+        }
+
+        // --- 6. ORDER LANGSUNG KE WHATSAPP ---
+        function buildWhatsAppUrl() {
+            return `https://wa.me/${ARTIST_WA_NUMBER}?text=${encodeURIComponent(DEFAULT_CLIENT_MESSAGE)}`;
+        }
+
+        function prepareWhatsAppOrder() {
+            play8BitSound('fanfare');
+            const url = buildWhatsAppUrl();
+            const btn = document.getElementById('wa-order-btn');
+            if (btn) {
+                btn.href = url;
+            }
+        }
+
+        // --- 7. ANIMASI SALJU PIXEL ---
+        (function initPixelSnow() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width = (canvas.width = window.innerWidth);
+            let height = (canvas.height = window.innerHeight);
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const flakes = Array.from({ length: 36 }, () => ({
+                x: Math.floor(Math.random() * width),
+                y: Math.floor(Math.random() * height),
+                size: Math.random() > 0.5 ? 4 : 3,
+                speed: 0.5 + Math.random() * 0.8,
+                sway: (Math.random() - 0.5) * 0.4
+            }));
+
+            function renderSnow() {
+                ctx.clearRect(0, 0, width, height);
+                flakes.forEach(f => {
+                    f.y += f.speed;
+                    f.x += f.sway;
+                    if (f.y > height) {
+                        f.y = -6;
+                        f.x = Math.floor(Math.random() * width);
+                    }
+                    if (f.x > width) f.x = 0;
+                    if (f.x < 0) f.x = width;
+
+                    ctx.fillStyle = '#1E1B18';
+                    ctx.fillRect(Math.floor(f.x), Math.floor(f.y), f.size, f.size);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(Math.floor(f.x) + 1, Math.floor(f.y) + 1, Math.max(1, f.size - 2), Math.max(1, f.size - 2));
+                });
+                requestAnimationFrame(renderSnow);
+            }
+            renderSnow();
+        })();
+
+        document.addEventListener('keydown', (e) => {
+            const inspectModal = document.getElementById('inspect-modal');
+            const creatorModal = document.getElementById('creator-modal');
+            if (creatorModal && !creatorModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeCreatorModal();
+                return;
+            }
+            if (inspectModal && !inspectModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeInspectModal();
+                if (e.key === 'ArrowRight') navigateInspect(1);
+                if (e.key === 'ArrowLeft') navigateInspect(-1);
+            }
+        });
+
+
+        window.goToStep = goToStep;
+        window.openInspectModal = openInspectModal;
+        window.closeInspectModal = closeInspectModal;
+        window.navigateInspect = navigateInspect;
+        window.slideGalleryBy = slideGalleryBy;
+        window.selectAndInspectSample = selectAndInspectSample;
+        window.selectAndInspectYch = selectAndInspectYch;
+        window.toggleBacksound = toggleBacksound;
+        window.toggleSound = toggleSound;
+        window.play8BitSound = play8BitSound;
+        window.openCreatorModal = openCreatorModal;
+        window.closeCreatorModal = closeCreatorModal;
+        window.switchCreatorTab = switchCreatorTab;
+        window.setDraftBgmMode = setDraftBgmMode;
+        window.updateDraftBgmField = updateDraftBgmField;
+        window.handleBgmUrlInput = handleBgmUrlInput;
+        window.handleBgmFileUpload = handleBgmFileUpload;
+        window.handleBgmVolumePreview = handleBgmVolumePreview;
+        window.previewDraftBgm = previewDraftBgm;
+        window.stopBgmPlayback = stopBgmPlayback;
+        window.adjustSlotUsed = adjustSlotUsed;
+        window.adjustSlotTotal = adjustSlotTotal;
+        window.syncSlotInputsFromUsed = syncSlotInputsFromUsed;
+        window.updateCreatorField = updateCreatorField;
+        window.handleCreatorFileUpload = handleCreatorFileUpload;
+        window.addCreatorItem = addCreatorItem;
+        window.removeCreatorItem = removeCreatorItem;
+        window.moveCreatorItem = moveCreatorItem;
+        window.saveCreatorData = saveCreatorData;
+        window.resetCreatorData = resetCreatorData;
+        window.exportPublicHtmlFile = exportPublicHtmlFile;
+        window.prepareWhatsAppOrder = prepareWhatsAppOrder;
+
+        updateBgmToggleUI();
+        refreshAllDynamicViews();
+    </script>
+</body>
+</html>
