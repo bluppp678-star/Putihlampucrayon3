@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PUTIHLAMPU'S CRAYON - 8-BIT ART COMMISSION</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pixel Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['"Press Start 2P"', 'monospace'],
+            vt: ['"VT323"', 'monospace'],
+          },
+          colors: {
+            ivory: {
+              bg: '#FAF8EE',
+              grid: '#EFE8D8',
+              card: '#FFFFFF',
+            },
+            ink: '#1E1B18',
+            xmas: {
+              red: '#D62828',
+              green: '#2A6F4E',
+              gold: '#E5A93C',
+              snow: '#90C5FD',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Penguncian Viewport: Strictly 100dvh, Tanpa Scroll */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #FAF8EE;
+      color: #1E1B18;
+      font-family: 'VT323', monospace;
+      image-rendering: pixelated;
+    }
+
+    /* Latar Belakang Putih Gading dengan Pola Grid Pixel Krem Sangat Halus */
+    .ivory-pixel-bg {
+      background-color: #FAF8EE;
+      background-image:
+        radial-gradient(#E5DEC9 1.5px, transparent 1.5px),
+        radial-gradient(#E5DEC9 1.5px, #FAF8EE 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    /* Canvas Salju Pixel di Latar Belakang */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Kotak UI Pixel Lineart Tegas */
+    .pixel-card {
+      background-color: #FFFFFF;
+      border: 3px solid #1E1B18;
+      box-shadow: 5px 5px 0px #1E1B18;
+      position: relative;
+    }
+
+    .pixel-card-sm {
+      background-color: #FFFFFF;
+      border: 2.5px solid #1E1B18;
+      box-shadow: 3px 3px 0px #1E1B18;
+      position: relative;
+    }
+
+    /* Tombol Pixel Tactile */
+    .pixel-btn {
+      border: 2.5px solid #1E1B18;
+      box-shadow: 3px 3px 0px #1E1B18;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #1E1B18;
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0px 0px 0px #1E1B18;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: 1px 1px 0px #1E1B18;
+    }
+
+    /* Badge Status */
+    .slot-badge-open {
+      background-color: #2A6F4E;
+      color: #FFFFFF;
+      border: 2px solid #1E1B18;
+      box-shadow: 2px 2px 0px #1E1B18;
+    }
+
+    .slot-badge-full {
+      background-color: #D62828;
+      color: #FFFFFF;
+      border: 2px solid #1E1B18;
+      box-shadow: 2px 2px 0px #1E1B18;
+    }
+
+    /* Carousel / Slide Transition */
+    .slide-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slide-item {
+      min-width: 100%;
+      width: 100%;
+      height: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Custom Thin Pixel Scrollbar for inner content if ever needed inside slide */
+    .inner-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .inner-scroll::-webkit-scrollbar-track {
+      background: #FAF8EE;
+      border-left: 1.5px solid #1E1B18;
+    }
+    .inner-scroll::-webkit-scrollbar-thumb {
+      background: #1E1B18;
+    }
+
+    /* Blink cursor for retro vibe */
+    @keyframes pixelBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .pixel-blink {
+      animation: pixelBlink 1.1s infinite;
+    }
+
+    /* Subtle festive garland accent bar */
+    .xmas-stripe {
+      background: repeating-linear-gradient(
+        90deg,
+        #D62828 0px,
+        #D62828 14px,
+        #FAF8EE 14px,
+        #FAF8EE 22px,
+        #2A6F4E 22px,
+        #2A6F4E 36px,
+        #FAF8EE 36px,
+        #FAF8EE 44px
+      );
+      height: 6px;
+      border-bottom: 2px solid #1E1B18;
+    }
+  </style>
+</head>
+<body class="ivory-pixel-bg flex flex-col justify-between select-none">
+
+  <!-- Canvas Salju Pixel -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- ==================== KONFIGURASI SLOT DI GITHUB ====================
+       Ubah angka di bawah ini langsung di GitHub lalu klik "Commit changes".
+       Viewer akan otomatis membaca angka slot terbaru dari file index.html ini.
+  ===================================================================== -->
+  <script>
+    const GITHUB_SLOT_CONFIG = {
+      availableSlots: 3, // Ubah angka ini sesuai sisa slot tersedia (0 = FULL)
+      maxSlots: 5,       // Total kapasitas slot maksimal
+      statusNote: 'OPEN FOR DECEMBER BATCH'
+    };
+  </script>
+
+  <!-- ==================== TOP BAR (FIXED / COMPACT) ==================== -->
+  <header id="top-bar" class="relative z-20 w-full shrink-0 bg-white border-b-[3px] border-[#1E1B18]">
+    <div class="xmas-stripe w-full"></div>
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Brand / Judul -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 bg-[#D62828] border-2 border-[#1E1B18] shadow-[2px_2px_0px_#1E1B18] flex items-center justify-center shrink-0">
+          <!-- Pixel Star/Tree Icon SVG -->
+          <svg viewBox="0 0 16 16" class="w-5 h-5" shape-rendering="crispEdges">
+            <rect x="7" y="1" width="2" height="2" fill="#E5A93C"/>
+            <rect x="6" y="3" width="4" height="2" fill="#2A6F4E"/>
+            <rect x="4" y="5" width="8" height="2" fill="#2A6F4E"/>
+            <rect x="5" y="7" width="6" height="2" fill="#2A6F4E"/>
+            <rect x="3" y="9" width="10" height="2" fill="#2A6F4E"/>
+            <rect x="6" y="11" width="4" height="2" fill="#2A6F4E"/>
+            <rect x="7" y="13" width="2" height="2" fill="#7C4A2D"/>
+            <rect x="3" y="3" width="1" height="1" fill="#FFFFFF"/>
+            <rect x="12" y="7" width="1" height="1" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-pixel text-[10px] sm:text-xs md:text-sm tracking-tight text-[#1E1B18] truncate">
+              PUTIHLAMPU'S CRAYON
+            </h1>
+            <span class="hidden md:inline-block font-pixel text-[9px] px-1.5 py-0.5 bg-[#E5A93C] text-[#1E1B18] border border-[#1E1B18]">
+              8-BIT
+            </span>
+          </div>
+          <p class="font-vt text-sm sm:text-base leading-none text-[#4A443F] truncate">
+            PIXEL COMMISSION &amp; YCH STUDIO <span class="text-[#D62828]">*</span> WINTER EDITION
+          </p>
+        </div>
+      </div>
+
+      <!-- Kanan: Slot Badge + Audio Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Slot Status Pill -->
+        <button
+          id="header-slot-btn"
+          onclick="goToSlide(0)"
+          title="Lihat Status Slot di Slide Awal"
+          class="pixel-btn px-2.5 py-1 flex items-center gap-1.5 bg-[#FAF8EE]"
+        >
+          <span id="header-slot-dot" class="w-2.5 h-2.5 inline-block border border-[#1E1B18] bg-[#2A6F4E]"></span>
+          <span id="header-slot-text" class="font-pixel text-[9px] sm:text-[10px] text-[#1E1B18]">
+            SLOTS: 3/5
+          </span>
+        </button>
+
+        <!-- BGM Toggle Button -->
+        <button
+          id="bgm-toggle-btn"
+          onclick="toggleBGM()"
+          class="pixel-btn px-2.5 py-1 bg-[#FAF8EE] hover:bg-[#EFE8D8] flex items-center gap-1.5"
+          title="Toggle Chiptune BGM"
+        >
+          <span id="bgm-icon" class="font-pixel text-[10px] text-[#D62828]">♪</span>
+          <span id="bgm-label" class="font-pixel text-[9px] sm:text-[10px] text-[#1E1B18]">BGM: OFF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step / Slide Indicator Bar -->
+    <div class="bg-[#FAF8EE] border-t-2 border-[#1E1B18] px-3 sm:px-5 py-1.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div id="slide-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Tabs di-render via JS -->
+        </div>
+        <div class="hidden sm:flex items-center gap-2 font-pixel text-[9px] text-[#4A443F] shrink-0">
+          <span>SLIDE</span>
+          <span id="slide-counter" class="text-[#1E1B18] bg-white px-1.5 py-0.5 border border-[#1E1B18]">1 / 4</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE (STRICT 100dvh FIT) ==================== -->
+  <main id="main-stage" class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 overflow-hidden flex flex-col">
+    <div class="pixel-card flex-1 w-full h-full overflow-hidden flex flex-col bg-white">
+      <!-- Viewport Carousel -->
+      <div class="relative flex-1 w-full h-full overflow-hidden">
+        <div id="slide-track" class="slide-track">
+
+          <!-- ==========================================================
+               SLIDE 0 (AWAL SLIDE): SLOT OVERVIEW & WELCOME
+          ========================================================== -->
+          <section class="slide-item p-3 sm:p-5 md:p-6 bg-[#FAF8EE]/60">
+            <div class="h-full w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 overflow-y-auto inner-scroll">
+
+              <!-- Kolom Kiri: Status Slot Utama di Awal Slide -->
+              <div class="lg:col-span-7 pixel-card p-4 sm:p-5 flex flex-col justify-between bg-white">
+                <div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-dashed border-[#D8D0BE]">
+                    <div class="flex items-center gap-2">
+                      <span class="font-pixel text-[10px] sm:text-xs text-[#D62828]">★ COMMISSION SLOTS</span>
+                    </div>
+                    <span id="hero-slot-badge" class="slot-badge-open font-pixel text-[9px] sm:text-[10px] px-2.5 py-1">
+                      OPEN • 3 SLOTS LEFT
+                    </span>
+                  </div>
+
+                  <!-- Angka Slot Besar & Visual Kotak Slot -->
+                  <div class="my-4 sm:my-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF8EE] p-3.5 sm:p-4 border-2 border-[#1E1B18]">
+                    <div>
+                      <p class="font-vt text-lg sm:text-xl text-[#4A443F] leading-none mb-1">
+                        JUMLAH SLOT TERSEDIA SAAT INI
+                      </p>
+                      <div class="flex items-baseline gap-2">
+                        <span id="hero-slot-big-num" class="font-pixel text-2xl sm:text-4xl text-[#1E1B18]">3</span>
+                        <span id="hero-slot-max-label" class="font-pixel text-xs sm:text-sm text-[#4A443F]">/ 5 SLOTS</span>
+                      </div>
+                      <p id="hero-slot-note" class="font-vt text-base sm:text-lg text-[#2A6F4E] mt-1">
+                        OPEN FOR DECEMBER BATCH
+                      </p>
+                    </div>
+
+                    <!-- Indikator Kotak Per-Slot -->
+                    <div class="flex flex-col items-start sm:items-end gap-1.5">
+                      <span class="font-pixel text-[9px] text-[#4A443F]">SLOT METER</span>
+                      <div id="slot-visual-boxes" class="flex items-center gap-1.5 flex-wrap">
+                        <!-- Diisi otomatis oleh JS -->
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Ringkasan Singkat Aturan & Info -->
+                  <div class="space-y-2 font-vt text-lg sm:text-xl text-[#1E1B18] leading-snug">
+                    <div class="flex items-start gap-2">
+                      <span class="text-[#2A6F4E] font-pixel text-[10px] mt-1.5">▶</span>
+                      <p><strong>Antrean Terukur:</strong> Slot dibuka bertahap agar kualitas lineart &amp; warna pixel tetap maksimal.</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                      <span class="text-[#D62828] font-pixel text-[10px] mt-1.5">▶</span>
+                      <p><strong>Cek Sample &amp; YCH:</strong> Geser ke slide berikutnya untuk melihat contoh karya, YCH, dan cara order.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tombol Aksi Cepat di Awal Slide -->
+                <div class="pt-4 mt-4 border-t-2 border-[#EFE8D8] flex flex-wrap items-center gap-2.5">
+                  <button onclick="nextSlide()" class="pixel-btn px-3.5 py-2 bg-[#E5A93C] text-[#1E1B18] font-pixel text-[10px]">
+                    LIHAT SAMPLES ▶
+                  </button>
+                  <button onclick="goToSlide(2)" class="pixel-btn px-3.5 py-2 bg-[#2A6F4E] text-white font-pixel text-[10px]">
+                    YCH &amp; PRICELIST
+                  </button>
+                  <button onclick="goToSlide(3)" class="pixel-btn px-3 py-2 bg-white text-[#1E1B18] font-pixel text-[10px]">
+                    HOW TO ORDER
+                  </button>
+                </div>
+              </div>
+
+              <!-- Kolom Kanan: Kartu Studio & Highlight -->
+              <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4 justify-between">
+                <div class="pixel-card-sm p-4 bg-white flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-pixel text-[10px] text-[#2A6F4E]">❄ STUDIO INFO</span>
+                      <span class="font-vt text-base px-2 py-0.5 bg-[#FAF8EE] border border-[#1E1B18]">EST. 8-BIT</span>
+                    </div>
+                    <h2 class="font-pixel text-xs sm:text-sm text-[#1E1B18] mb-2 leading-relaxed">
+                      PUTIHLAMPU'S CRAYON
+                    </h2>
+                    <p class="font-vt text-lg sm:text-xl text-[#3B3632] leading-snug">
+                      Ilustrasi karakter bergaya pixel art &amp; animasi pendek dengan sentuhan warna hangat serta detail retro yang bersih.
+                    </p>
+                  </div>
+
+                  <div class="mt-3 pt-3 border-t-2 border-[#EFE8D8] grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-[#FAF8EE] p-2 border border-[#1E1B18]">
+                      <div class="font-pixel text-[9px] text-[#4A443F]">TURNAROUND</div>
+                      <div class="font-vt text-xl text-[#1E1B18]">3 – 10 DAYS</div>
+                    </div>
+                    <div class="bg-[#FAF8EE] p-2 border border-[#1E1B18]">
+                      <div class="font-pixel text-[9px] text-[#4A443F]">PAYMENT</div>
+                      <div class="font-vt text-xl text-[#1E1B18]">DP 50% / FULL</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pixel-card-sm p-3.5 bg-[#FAF8EE] flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-pixel text-[9px] text-[#D62828] mb-0.5">TIP NAVIGASI</div>
+                    <p class="font-vt text-lg text-[#1E1B18] leading-tight">
+                      Gunakan tombol <strong>PREV / NEXT</strong> di bawah atau panah keyboard <strong>← / →</strong>.
+                    </p>
+                  </div>
+                  <span class="font-pixel text-xs text-[#1E1B18] pixel-blink shrink-0">_</span>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               SLIDE 1: ART SAMPLES (VIDEO / ASSET READY)
+          ========================================================== -->
+          <section class="slide-item p-3 sm:p-5 md:p-6 bg-[#FAF8EE]/60">
+            <div class="h-full w-full flex flex-col justify-between overflow-y-auto inner-scroll">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-[#1E1B18]">
+                <div>
+                  <span class="font-pixel text-[10px] sm:text-xs text-[#2A6F4E]">■ ART SAMPLES</span>
+                  <h2 class="font-vt text-xl sm:text-2xl text-[#1E1B18] leading-none mt-0.5">
+                    Contoh Karya &amp; Animasi Sample
+                  </h2>
+                </div>
+                <span class="font-vt text-base sm:text-lg px-2.5 py-0.5 bg-white border-2 border-[#1E1B18]">
+                  Ganti path video ke folder <code>assets/</code> kamu
+                </span>
+              </div>
+
+              <!-- Grid Sample yang Memiliki Input Video -->
+              <div id="samples-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 flex-1">
+                <!-- Di-render otomatis dari data sample ber-video -->
+              </div>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               SLIDE 2: YCH & PRICELIST
+          ========================================================== -->
+          <section class="slide-item p-3 sm:p-5 md:p-6 bg-[#FAF8EE]/60">
+            <div class="h-full w-full flex flex-col justify-between overflow-y-auto inner-scroll">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-[#1E1B18]">
+                <div>
+                  <span class="font-pixel text-[10px] sm:text-xs text-[#D62828]">★ YCH &amp; MENU</span>
+                  <h2 class="font-vt text-xl sm:text-2xl text-[#1E1B18] leading-none mt-0.5">
+                    Paket Commission &amp; YCH
+                  </h2>
+                </div>
+                <span class="font-vt text-base sm:text-lg px-2.5 py-0.5 bg-[#E5A93C] border-2 border-[#1E1B18] text-[#1E1B18]">
+                  Harga dapat disesuaikan saat batch dibuka
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 flex-1">
+                <!-- Tier 1 -->
+                <div class="pixel-card-sm p-4 bg-white flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-pixel text-[10px] bg-[#FAF8EE] px-2 py-0.5 border border-[#1E1B18]">TIER 01</span>
+                      <span class="font-pixel text-[10px] text-[#2A6F4E]">ICON / BUST</span>
+                    </div>
+                    <h3 class="font-pixel text-xs sm:text-sm text-[#1E1B18] mb-1">PIXEL HEADSHOT</h3>
+                    <p class="font-vt text-2xl text-[#D62828] mb-2">IDR 35K – 55K</p>
+                    <p class="font-vt text-lg text-[#3B3632] leading-snug">
+                      Cocok untuk avatar profil Discord, sosial media, atau ikon karakter OC dengan ekspresi pilihan.
+                    </p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-dashed border-[#CFC7B4] font-vt text-base text-[#4A443F]">
+                    • Background polos / grid pixel simpel
+                  </div>
+                </div>
+
+                <!-- Tier 2 -->
+                <div class="pixel-card-sm p-4 bg-white flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-pixel text-[10px] bg-[#E5A93C] px-2 py-0.5 border border-[#1E1B18]">POPULAR</span>
+                      <span class="font-pixel text-[10px] text-[#2A6F4E]">HALF / FULL</span>
+                    </div>
+                    <h3 class="font-pixel text-xs sm:text-sm text-[#1E1B18] mb-1">CHARACTER SCENE</h3>
+                    <p class="font-vt text-2xl text-[#D62828] mb-2">IDR 75K – 140K</p>
+                    <p class="font-vt text-lg text-[#3B3632] leading-snug">
+                      Ilustrasi karakter lebih lengkap dengan pose dinamis dan detail shading khas Putihlampu's Crayon.
+                    </p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-dashed border-[#CFC7B4] font-vt text-base text-[#4A443F]">
+                    • Termasuk revisi sketsa &amp; base color
+                  </div>
+                </div>
+
+                <!-- Tier 3 -->
+                <div class="pixel-card-sm p-4 bg-white flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="font-pixel text-[10px] bg-[#FAF8EE] px-2 py-0.5 border border-[#1E1B18]">TIER 03</span>
+                      <span class="font-pixel text-[10px] text-[#2A6F4E]">LOOP / YCH</span>
+                    </div>
+                    <h3 class="font-pixel text-xs sm:text-sm text-[#1E1B18] mb-1">MINI PIXEL LOOP</h3>
+                    <p class="font-vt text-2xl text-[#D62828] mb-2">IDR 95K – 180K</p>
+                    <p class="font-vt text-lg text-[#3B3632] leading-snug">
+                      Animasi loop singkat (blink, idle bounce, atau efek partikel) untuk banner, showcase, atau YCH tematik.
+                    </p>
+                  </div>
+                  <div class="mt-3 pt-2 border-t border-dashed border-[#CFC7B4] font-vt text-base text-[#4A443F]">
+                    • Format MP4 / GIF siap pakai
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==========================================================
+               SLIDE 3: HOW TO ORDER & RULES
+          ========================================================== -->
+          <section class="slide-item p-3 sm:p-5 md:p-6 bg-[#FAF8EE]/60">
+            <div class="h-full w-full grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 overflow-y-auto inner-scroll">
+              <div class="lg:col-span-6 pixel-card-sm p-4 sm:p-5 bg-white flex flex-col justify-between">
+                <div>
+                  <span class="font-pixel text-[10px] text-[#2A6F4E]">▶ HOW TO ORDER</span>
+                  <h2 class="font-vt text-2xl text-[#1E1B18] mt-1 mb-3">Langkah Pemesanan</h2>
+                  <ol class="space-y-2.5 font-vt text-lg sm:text-xl text-[#1E1B18]">
+                    <li class="flex items-start gap-2.5">
+                      <span class="font-pixel text-[10px] bg-[#E5A93C] px-1.5 py-0.5 border border-[#1E1B18] mt-1">01</span>
+                      <span>Pastikan jumlah slot di slide awal masih tersedia (<strong>OPEN</strong>).</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="font-pixel text-[10px] bg-[#E5A93C] px-1.5 py-0.5 border border-[#1E1B18] mt-1">02</span>
+                      <span>Siapkan referensi karakter (OC/karakter), pose/ekspresi, dan jenis paket.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="font-pixel text-[10px] bg-[#E5A93C] px-1.5 py-0.5 border border-[#1E1B18] mt-1">03</span>
+                      <span>Kirim brief ke kontak yang tertera, konfirmasi harga &amp; antrean, lalu lakukan pembayaran.</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="font-pixel text-[10px] bg-[#E5A93C] px-1.5 py-0.5 border border-[#1E1B18] mt-1">04</span>
+                      <span>Pengerjaan dimulai sesuai urutan antrean dan hasil akhir dikirimkan.</span>
+                    </li>
+                  </ol>
+                </div>
+                <div class="mt-4 pt-3 border-t-2 border-[#EFE8D8] flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-vt text-lg text-[#4A443F]">Status Slot Saat Ini:</span>
+                  <span id="order-slide-slot-status" class="font-pixel text-[10px] text-[#2A6F4E]">3 / 5 SLOTS OPEN</span>
+                </div>
+              </div>
+
+              <div class="lg:col-span-6 pixel-card-sm p-4 sm:p-5 bg-white flex flex-col justify-between">
+                <div>
+                  <span class="font-pixel text-[10px] text-[#D62828]">■ TERMS &amp; NOTES</span>
+                  <h2 class="font-vt text-2xl text-[#1E1B18] mt-1 mb-3">Ketentuan Singkat</h2>
+                  <ul class="space-y-2 font-vt text-lg sm:text-xl text-[#1E1B18]">
+                    <li>• <strong>Do:</strong> Original Character (OC), fanart karakter game/anime, chibi, cute/retro vibes.</li>
+                    <li>• <strong>Don't:</strong> Konten NSFW/18+, hate speech, atau materi yang melanggar ketentuan layanan.</li>
+                    <li>• <strong>Revisi:</strong> Revisi minor dilakukan pada tahap sketsa; perubahan besar setelah finishing dapat dikenakan biaya tambahan.</li>
+                    <li>• <strong>Penggunaan Komersial:</strong> Hubungi terlebih dahulu untuk lisensi komersial / merchandise.</li>
+                  </ul>
+                </div>
+                <div class="mt-4 pt-3 border-t-2 border-[#EFE8D8] flex items-center justify-between">
+                  <span class="font-vt text-lg text-[#4A443F]">Kembali ke awal:</span>
+                  <button onclick="goToSlide(0)" class="pixel-btn px-3 py-1.5 bg-[#FAF8EE] font-pixel text-[9px] text-[#1E1B18]">
+                    ◀ SLIDE SLOT
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
+  <footer id="bottom-bar" class="relative z-20 w-full shrink-0 bg-white border-t-[3px] border-[#1E1B18]">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <button
+        id="prev-slide-btn"
+        onclick="prevSlide()"
+        class="pixel-btn px-3 sm:px-4 py-1.5 bg-[#FAF8EE] hover:bg-[#EFE8D8] font-pixel text-[10px] text-[#1E1B18]"
+      >
+        ◀ PREV
+      </button>
+
+      <!-- Dots Indicator -->
+      <div id="slide-dots" class="flex items-center gap-2">
+        <!-- Diisi JS -->
+      </div>
+
+      <button
+        id="next-slide-btn"
+        onclick="nextSlide()"
+        class="pixel-btn px-3 sm:px-4 py-1.5 bg-[#E5A93C] hover:bg-[#dca032] font-pixel text-[10px] text-[#1E1B18]"
+      >
+        NEXT ▶
+      </button>
+    </div>
+  </footer>
+
+  <!-- ==================== DATA SAMPLES (HANYA YANG PUNYA VIDEO) ==================== -->
+  <script>
+    /**
+     * Daftar sample yang ditampilkan di Slide "ART SAMPLES".
+     * Sample yang tidak memiliki `videoUrl` (kosong/null) otomatis disaring agar tidak tampil.
+     * Letakkan file video kamu di folder `assets/` pada repo GitHub, lalu sesuaikan path-nya.
+     */
+    const RAW_SAMPLES = [
+      {
+        id: 'sample-1',
+        title: 'PIXEL LOOP SAMPLE #01',
+        tag: 'ANIMATION',
+        desc: 'Contoh sample animasi loop berformat MP4.',
+        videoUrl: 'assets/sample1.mp4',
+        posterUrl: ''
+      },
+      {
+        id: 'sample-2',
+        title: 'PIXEL LOOP SAMPLE #02',
+        tag: 'ANIMATION',
+        desc: 'Contoh sample animasi kedua dari folder assets.',
+        videoUrl: 'assets/sample2.mp4',
+        posterUrl: ''
+      },
+      {
+        id: 'sample-3',
+        title: 'EMPTY SLOT EXAMPLE',
+        tag: 'HIDDEN',
+        desc: 'Sample tanpa video tidak akan ditampilkan.',
+        videoUrl: '',
+        posterUrl: ''
+      }
+    ];
+
+    const ACTIVE_SAMPLES = RAW_SAMPLES.filter(
+      (item) => typeof item.videoUrl === 'string' && item.videoUrl.trim().length > 0
+    );
+  </script>
+
+  <!-- ==================== CHIPTUNE BGM (WEB AUDIO API - ZERO FILE SIZE) ==================== -->
+  <script>
+    const ChiptuneBGM = (() => {
+      let ctx = null;
+      let isPlaying = false;
+      let timerId = null;
+      let step = 0;
+
+      // Melodi 8-bit ringan bernuansa musim dingin / cozy
+      const notes = [
+        659.25, 0, 783.99, 880.00, 783.99, 659.25, 587.33, 0,
+        523.25, 0, 659.25, 783.99, 659.25, 587.33, 523.25, 0
+      ];
+
+      function playTone(freq, duration = 0.16) {
+        if (!ctx || !freq) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+        gain.gain.setValueAtTime(0.035, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      function tick() {
+        if (!isPlaying) return;
+        playTone(notes[step % notes.length], 0.15);
+        step++;
+        timerId = setTimeout(tick, 220);
+      }
+
+      function start() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          ctx = new AudioCtx();
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        if (!isPlaying) {
+          isPlaying = true;
+          tick();
+        }
+        return true;
+      }
+
+      function stop() {
+        isPlaying = false;
+        if (timerId) {
+          clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function toggle() {
+        if (isPlaying) {
+          stop();
+          return false;
+        }
+        return start();
+      }
+
+      return { toggle, stop };
+    })();
+
+    function toggleBGM() {
+      const playing = ChiptuneBGM.toggle();
+      const label = document.getElementById('bgm-label');
+      const icon = document.getElementById('bgm-icon');
+      if (label) label.textContent = playing ? 'BGM: ON' : 'BGM: OFF';
+      if (icon) icon.className = playing
+        ? 'font-pixel text-[10px] text-[#2A6F4E]'
+        : 'font-pixel text-[10px] text-[#D62828]';
+    }
+  </script>
+
+  <!-- ==================== PIXEL SNOW CANVAS ==================== -->
+  <script>
+    (() => {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      function createFlakes() {
+        const count = Math.min(42, Math.max(18, Math.floor(width / 36)));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() > 0.65 ? 4 : 3,
+          speedY: 0.45 + Math.random() * 0.85,
+          driftX: (Math.random() - 0.5) * 0.45,
+          alpha: 0.35 + Math.random() * 0.45
+        }));
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          ctx.fillStyle = `rgba(144, 197, 253, ${f.alpha})`;
+          ctx.fillRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+          ctx.strokeStyle = `rgba(30, 27, 24, ${f.alpha * 0.22})`;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(Math.round(f.x), Math.round(f.y), f.size, f.size);
+
+          f.y += f.speedY;
+          f.x += f.driftX;
+
+          if (f.y > height) {
+            f.y = -f.size;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -f.size) f.x = width + f.size;
+          if (f.x > width + f.size) f.x = -f.size;
+        }
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', () => {
+        resize();
+        createFlakes();
+      });
+
+      resize();
+      createFlakes();
+      render();
+    })();
+  </script>
+
+  <!-- ==================== SLIDE & SLOT RENDER CONTROLLER ==================== -->
+  <script>
+    const SLIDES_META = [
+      { id: 0, label: '01. SLOTS' },
+      { id: 1, label: '02. SAMPLES' },
+      { id: 2, label: '03. YCH & PRICE' },
+      { id: 3, label: '04. ORDER' }
+    ];
+
+    let currentSlide = 0;
+
+    function getSanitizedSlotConfig() {
+      const cfg = typeof GITHUB_SLOT_CONFIG === 'object' && GITHUB_SLOT_CONFIG !== null
+        ? GITHUB_SLOT_CONFIG
+        : {};
+      const maxSlots = Math.max(1, Number.isFinite(Number(cfg.maxSlots)) ? Math.floor(Number(cfg.maxSlots)) : 5);
+      const rawAvail = Number.isFinite(Number(cfg.availableSlots)) ? Math.floor(Number(cfg.availableSlots)) : 0;
+      const availableSlots = Math.max(0, Math.min(maxSlots, rawAvail));
+      const statusNote = typeof cfg.statusNote === 'string' && cfg.statusNote.trim()
+        ? cfg.statusNote.trim()
+        : (availableSlots > 0 ? 'SLOTS AVAILABLE' : 'CURRENTLY FULL');
+
+      return { availableSlots, maxSlots, statusNote };
+    }
+
+    function renderSlotUI() {
+      const { availableSlots, maxSlots, statusNote } = getSanitizedSlotConfig();
+      const isOpen = availableSlots > 0;
+
+      // Header pill
+      const headerText = document.getElementById('header-slot-text');
+      const headerDot = document.getElementById('header-slot-dot');
+      if (headerText) headerText.textContent = `SLOTS: ${availableSlots}/${maxSlots}`;
+      if (headerDot) {
+        headerDot.className = isOpen
+          ? 'w-2.5 h-2.5 inline-block border border-[#1E1B18] bg-[#2A6F4E]'
+          : 'w-2.5 h-2.5 inline-block border border-[#1E1B18] bg-[#D62828]';
+      }
+
+      // Hero slot di Slide 0 (awal slide)
+      const bigNum = document.getElementById('hero-slot-big-num');
+      const maxLabel = document.getElementById('hero-slot-max-label');
+      const noteEl = document.getElementById('hero-slot-note');
+      const badgeEl = document.getElementById('hero-slot-badge');
+      const boxesEl = document.getElementById('slot-visual-boxes');
+      const orderStatusEl = document.getElementById('order-slide-slot-status');
+
+      if (bigNum) bigNum.textContent = String(availableSlots);
+      if (maxLabel) maxLabel.textContent = `/ ${maxSlots} SLOTS`;
+      if (noteEl) {
+        noteEl.textContent = statusNote;
+        noteEl.className = isOpen
+          ? 'font-vt text-base sm:text-lg text-[#2A6F4E] mt-1'
+          : 'font-vt text-base sm:text-lg text-[#D62828] mt-1';
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = isOpen
+          ? `OPEN • ${availableSlots} SLOT${availableSlots > 1 ? 'S' : ''} LEFT`
+          : 'FULL • 0 SLOTS LEFT';
+        badgeEl.className = isOpen
+          ? 'slot-badge-open font-pixel text-[9px] sm:text-[10px] px-2.5 py-1'
+          : 'slot-badge-full font-pixel text-[9px] sm:text-[10px] px-2.5 py-1';
+      }
+
+      if (boxesEl) {
+        boxesEl.innerHTML = '';
+        for (let i = 0; i < maxSlots; i++) {
+          const box = document.createElement('span');
+          const filled = i < availableSlots;
+          box.className = filled
+            ? 'w-5 h-5 sm:w-6 sm:h-6 border-2 border-[#1E1B18] bg-[#2A6F4E] shadow-[2px_2px_0px_#1E1B18] inline-block'
+            : 'w-5 h-5 sm:w-6 sm:h-6 border-2 border-[#1E1B18] bg-[#EFE8D8] inline-block';
+          box.title = filled ? `Slot ${i + 1}: Tersedia` : `Slot ${i + 1}: Terisi / Terkunci`;
+          boxesEl.appendChild(box);
+        }
+      }
+
+      if (orderStatusEl) {
+        orderStatusEl.textContent = isOpen
+          ? `${availableSlots} / ${maxSlots} SLOTS OPEN`
+          : `0 / ${maxSlots} SLOTS FULL`;
+        orderStatusEl.className = isOpen
+          ? 'font-pixel text-[10px] text-[#2A6F4E]'
+          : 'font-pixel text-[10px] text-[#D62828]';
+      }
+    }
+
+    function renderSamplesGrid() {
+      const grid = document.getElementById('samples-grid');
+      if (!grid) return;
+
+      if (!ACTIVE_SAMPLES.length) {
+        grid.innerHTML = `
+          <div class="col-span-full pixel-card-sm p-6 bg-white text-center">
+            <p class="font-pixel text-xs text-[#1E1B18] mb-2">BELUM ADA SAMPLE BER-VIDEO</p>
+            <p class="font-vt text-xl text-[#4A443F]">
+              Tambahkan URL/path video pada array <code>RAW_SAMPLES</code> di dalam kode untuk menampilkannya.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = ACTIVE_SAMPLES.map((sample) => {
+        const posterAttr = sample.posterUrl ? `poster="${escapeAttr(sample.posterUrl)}"` : '';
+        return `
+          <article class="pixel-card-sm p-3 bg-white flex flex-col justify-between">
+            <div>
+              <div class="w-full aspect-video bg-[#1E1B18] border-2 border-[#1E1B18] overflow-hidden mb-2.5">
+                <video
+                  src="${escapeAttr(sample.videoUrl)}"
+                  ${posterAttr}
+                  controls
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  class="w-full h-full object-contain bg-[#1E1B18]"
+                ></video>
+              </div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h3 class="font-pixel text-[10px] text-[#1E1B18] truncate">${escapeHTML(sample.title)}</h3>
+                <span class="font-pixel text-[8px] px-1.5 py-0.5 bg-[#FAF8EE] border border-[#1E1B18] shrink-0">
+                  ${escapeHTML(sample.tag || 'VIDEO')}
+                </span>
+              </div>
+              <p class="font-vt text-lg text-[#4A443F] leading-snug">${escapeHTML(sample.desc || '')}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderSlideNavigation() {
+      const tabsContainer = document.getElementById('slide-tabs');
+      const dotsContainer = document.getElementById('slide-dots');
+      const counterEl = document.getElementById('slide-counter');
+      const prevBtn = document.getElementById('prev-slide-btn');
+      const nextBtn = document.getElementById('next-slide-btn');
+
+      if (tabsContainer) {
+        tabsContainer.innerHTML = SLIDES_META.map((s) => {
+          const active = s.id === currentSlide;
+          return `
+            <button
+              onclick="goToSlide(${s.id})"
+              class="px-2.5 py-1 border-2 border-[#1E1B18] font-pixel text-[9px] whitespace-nowrap transition-colors ${
+                active
+                  ? 'bg-[#1E1B18] text-white'
+                  : 'bg-white text-[#1E1B18] hover:bg-[#EFE8D8]'
+              }"
+            >
+              ${s.label}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (dotsContainer) {
+        dotsContainer.innerHTML = SLIDES_META.map((s) => {
+          const active = s.id === currentSlide;
+          return `
+            <button
+              onclick="goToSlide(${s.id})"
+              aria-label="Ke ${s.label}"
+              class="w-3 h-3 border-2 border-[#1E1B18] ${
+                active ? 'bg-[#D62828]' : 'bg-[#FAF8EE] hover:bg-[#EFE8D8]'
+              }"
+            ></button>
+          `;
+        }).join('');
+      }
+
+      if (counterEl) {
+        counterEl.textContent = `${currentSlide + 1} / ${SLIDES_META.length}`;
+      }
+
+      if (prevBtn) prevBtn.disabled = currentSlide === 0;
+      if (nextBtn) nextBtn.disabled = currentSlide === SLIDES_META.length - 1;
+    }
+
+    function goToSlide(index) {
+      const maxIndex = SLIDES_META.length - 1;
+      currentSlide = Math.max(0, Math.min(maxIndex, index));
+      const track = document.getElementById('slide-track');
+      if (track) {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      }
+      renderSlideNavigation();
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Inisialisasi awal pada slide pertama (index 0 = SLOTS)
+    renderSlotUI();
+    renderSamplesGrid();
+    goToSlide(0);
+  </script>
+</body>
+</html>
